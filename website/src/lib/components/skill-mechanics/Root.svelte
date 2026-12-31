@@ -42,7 +42,7 @@
         A rooted companion or mercenary has a 10% chance to break free every
         second.
       </span>
-      <!-- Source: server-scripts/Player.cs:RemoveRoot; TargetBuffSkill.cs:Apply — Charge removes player roots; Player has no timed break-free roll. -->
+      <!-- Source: server-scripts/Player.cs:RemoveRoot; TargetBuffSkill.cs:TryApplyBuff — Charge removes player roots; Player has no timed break-free roll. -->
       <span class="block">
         A rooted player has no automatic break-free roll.
       </span>

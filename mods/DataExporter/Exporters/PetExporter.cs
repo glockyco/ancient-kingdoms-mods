@@ -184,6 +184,16 @@ public class PetExporter : BaseExporter
                 petData.innate_skill_ids.Add(SanitizeId(invulSkill.name));
             }
 
+            // Source: server-scripts/PaladinMercenarySkills.cs:TryEmergencyHeal
+            var paladin = pet.skills?.TryCast<Il2Cpp.PaladinMercenarySkills>();
+            if (paladin != null)
+            {
+                if (paladin.emergencyHeal == null || string.IsNullOrEmpty(paladin.emergencyHeal.name))
+                    throw new System.InvalidOperationException($"{pet.name} has no emergency heal.");
+                petData.emergency_heal_skill_id = SanitizeId(paladin.emergencyHeal.name);
+                petData.emergency_heal_cooldown = paladin.emergencyHealCooldown;
+            }
+
             petList.Add(petData);
 
             // Mercenary appearance is built per character from race, gender, hair,

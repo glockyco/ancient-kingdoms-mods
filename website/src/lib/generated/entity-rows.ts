@@ -586,7 +586,12 @@ export type EntityRows = {
     paladin_undead_damage_bonus: number;
     paladin_beacon_healing_percent: string | null;
     paladin_guardian_reduction: string | null;
-    paladin_guardian_intercepts: number;
+    paladin_party_reduction: string | null;
+    paladin_party_empowered_duration: number;
+    paladin_empowered_ward_per_wisdom: number;
+    paladin_afterglow_reduction: number;
+    paladin_afterglow_hit_limit: number;
+    paladin_afterglow_hit_limit_per_wisdom: number;
     paladin_sacrifice_share: string | null;
     paladin_devotion_bonus: string | null;
     stun_chance: string | null;
@@ -597,6 +602,8 @@ export type EntityRows = {
     knockback_distance: number | null;
     duration_base: number | null;
     duration_per_level: number | null;
+    max_rank_duration_bonus: number;
+    ward_per_attribute: number;
     remain_after_death: number | null;
     buff_category: string | null;
     is_invisibility: number | null;

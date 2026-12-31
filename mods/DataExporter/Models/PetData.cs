@@ -28,6 +28,12 @@ public class PetData
     /// </summary>
     public bool has_necromancer_pet_stats { get; set; }
 
+    /// <summary>The heal a Paladin mercenary casts on itself at low Health, or null for any other pet.</summary>
+    public string emergency_heal_skill_id { get; set; }
+
+    /// <summary>Seconds until that heal can save the mercenary again; zero for any other pet.</summary>
+    public float emergency_heal_cooldown { get; set; }
+
     // Base stats (for mercenaries - familiars scale with owner). Health has no snapshot:
     // Health.max adds the owner's pet passives, and a prefab has no spawned owner to read.
     // Source: server-scripts/Skills.cs:GetHealthPercentBonus

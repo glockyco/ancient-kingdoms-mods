@@ -29,11 +29,11 @@ export const WISDOM_HEAL_OVER_TIME_SHARE = 0.004;
 export const WISDOM_HEAL_CAP = 5;
 /** A player Ranger's Wisdom and Intelligence count three times for heals and targeted buffs. */
 export const RANGER_ATTRIBUTE_MULTIPLIER = 3;
-// Source: server-scripts/AreaBuffSkill.cs:Apply — a relic's area buff uses the caster's level times 10 as its attribute.
+// Source: server-scripts/AreaBuffSkill.cs:TryApplyBuff — a relic's area buff uses the caster's level times 10 as its attribute.
 /** Attribute points that each character level counts for in a relic's area buff. */
 export const RELIC_ATTRIBUTE_PER_LEVEL = 10;
 
-// Source: server-scripts/Wisdom.cs:MaxHealthBuffBonus,DefenseBuffBonus,ResistanceBuffBonus,GetHealingPerSecondBuffBonus; Combat.cs:DealDamageAt; TargetBuffSkill.cs:Apply; AreaBuffSkill.cs:Apply; Buff.cs:damageBonus,magicDamageBonus — each point adds 15% to Armor Class and resists, 2 to maximum Health and Ward, 75% to a damage shield, 0.4% or 30% to healing over time, and 1 to Leadership's damage bonuses.
+// Source: server-scripts/Wisdom.cs:MaxHealthBuffBonus,DefenseBuffBonus,ResistanceBuffBonus,GetHealingPerSecondBuffBonus; Combat.cs:DealDamageAt; BuffSkill.cs:GetWardAttributeBonus,wardBonusPerWisdom; Buff.cs:damageBonus,magicDamageBonus — each point adds 15% to Armor Class and resists, 2 to maximum Health and, unless the skill sets another share, to Ward, 75% to a damage shield, 0.4% or 30% to healing over time, and 1 to Leadership's damage bonuses.
 /** What each point of the buff attribute adds to an effect. */
 export const BUFF_SHARES = {
   armorClass: 0.15,
@@ -45,6 +45,8 @@ export const BUFF_SHARES = {
   longHeal: 0.3,
   leadership: 1,
 };
+/** What each point of Wisdom adds to the Ward of Aegis of Light, the only skill with its own share. */
+export const AEGIS_WARD_SHARE = 2.5;
 // Source: server-scripts/BuffSkill.cs:UsesWisdomForDefensiveBonuses; Wisdom.cs:MaxHealthBuffBonus,DefenseBuffBonus,ResistanceBuffBonus — Wisdom-scaled targeted buffs and ordinary area buffs add 1.6 maximum Health, 12% Armor Class and 13.5% of each resist per point, while Intelligence, Charisma, scroll, relic and mercenary buffs keep 2 and 15%.
 /** What each point of Wisdom adds instead when the buff is Wisdom-scaled. */
 export const WISDOM_BUFF_SHARES = {

@@ -37,7 +37,6 @@ const CONVICTION_SKILLS: ReadonlySet<string> = new Set([
   "chorus_of_mercy",
   "vigil_of_dawn",
   "aegis_of_light",
-  "intercession",
 ]);
 
 interface MechanicsSectionRule {
@@ -96,6 +95,13 @@ const MECHANICS_SECTIONS = [
   {
     id: "guardian",
     shows: ({ skill }) => hasLinearValue(skill.paladin_guardian_reduction),
+  },
+  {
+    id: "paladin-protection",
+    shows: ({ skill }) =>
+      skill.paladin_party_empowered_duration > 0 ||
+      skill.paladin_afterglow_reduction > 0 ||
+      skill.id === "divine_favor",
   },
   {
     id: "paladin-passive",

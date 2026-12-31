@@ -279,7 +279,22 @@ export function skillDetailFromRow(
     paladin_guardian_reduction: parseLinear(
       skillRaw.paladin_guardian_reduction,
     ),
-    paladin_guardian_intercepts: Boolean(skillRaw.paladin_guardian_intercepts),
+    paladin_party_reduction: parseLinear(skillRaw.paladin_party_reduction),
+    paladin_party_empowered_duration: Number(
+      skillRaw.paladin_party_empowered_duration ?? 0,
+    ),
+    paladin_empowered_ward_per_wisdom: Number(
+      skillRaw.paladin_empowered_ward_per_wisdom ?? 0,
+    ),
+    paladin_afterglow_reduction: Number(
+      skillRaw.paladin_afterglow_reduction ?? 0,
+    ),
+    paladin_afterglow_hit_limit: Number(
+      skillRaw.paladin_afterglow_hit_limit ?? 0,
+    ),
+    paladin_afterglow_hit_limit_per_wisdom: Number(
+      skillRaw.paladin_afterglow_hit_limit_per_wisdom ?? 0,
+    ),
     paladin_sacrifice_share: parseLinear(skillRaw.paladin_sacrifice_share),
     paladin_devotion_bonus: parseLinear(skillRaw.paladin_devotion_bonus),
 
@@ -315,6 +330,8 @@ export function skillDetailFromRow(
     // Buff duration
     duration_base: (skillRaw.duration_base as number) || 0,
     duration_per_level: (skillRaw.duration_per_level as number) || 0,
+    max_rank_duration_bonus: Number(skillRaw.max_rank_duration_bonus ?? 0),
+    ward_per_attribute: Number(skillRaw.ward_per_attribute ?? 0),
 
     // Buff targeting
     can_buff_self: Boolean(skillRaw.can_buff_self),

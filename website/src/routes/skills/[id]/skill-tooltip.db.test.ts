@@ -184,11 +184,11 @@ describe("skill game tooltips", () => {
   it.each([
     ["aura_of_devotion", "2%</b>"],
     ["aura_of_retribution", "Conviction [3]:"],
-    ["beacon_strike", "5%</b> of damage dealt"],
-    ["divine_resonance", "0.25s</b> longer"],
+    ["beacon_strike", "10%</b> of damage dealt"],
+    ["divine_resonance", "0.5s</b> longer"],
     ["divine_sacrifice", "10%</b> of the direct"],
     ["hold_the_line", "12%</b> less"],
-    ["kindled_mercy", "0.3s</b>"],
+    ["kindled_mercy", "0.6s</b>"],
     ["conviction", "5 charges"],
   ] as const)(
     "fills the Paladin values of %s instead of dropping their line",

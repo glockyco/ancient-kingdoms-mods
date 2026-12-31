@@ -209,7 +209,7 @@ public static class StatCatalog
         new("ward", null, null, "integer", new[] { Skill(nameof(SkillData.ward_bonus)) }, SiteName: "Ward", OverrideReason: "This hit-time effect appears in neither stat window. The site keeps its existing name."),
         new("damage_shield", null, null, "integer", new[] { Skill(nameof(SkillData.damage_shield)) }, SiteName: "Damage Shield", OverrideReason: "This hit-time effect appears in neither stat window. The site keeps its existing name."),
         new("heal_on_hit", null, null, "percent", new[] { Skill(nameof(SkillData.heal_on_hit_percent)) }, SiteName: "Heal on Hit", OverrideReason: "This hit-time effect appears in neither stat window. The site keeps its existing name."),
-        // Source: server-scripts/TargetBuffSkill.cs:Apply — Cooldown Reduction acts on remaining cooldown when cast, not through a clamped stat getter.
+        // Source: server-scripts/TargetBuffSkill.cs:TryApplyBuff — Cooldown Reduction acts on remaining cooldown when cast, not through a clamped stat getter.
         new("cooldown_reduction", null, null, "percent", new[] { Skill(nameof(SkillData.cooldown_reduction_percent)) }, SiteName: "Cooldown Reduction", OverrideReason: "This cast-time effect appears in neither stat window. The site keeps its existing name."),
     };
 
@@ -219,6 +219,7 @@ public static class StatCatalog
         new("pet", nameof(PetData.level), "Prefab snapshot level, not a stat bonus"),
         new("pet", nameof(PetData.level_max), "Summoning level cap, not a stat bonus"),
         new("pet", nameof(PetData.health_multiplier), "Multiplier on the base Health curve, not an additive stat bonus"),
+        new("pet", nameof(PetData.emergency_heal_cooldown), "Cooldown of a mercenary's self-heal"),
         new("skill", nameof(SkillData.tier), "Skill progression tier"),
         new("skill", nameof(SkillData.max_level), "Skill rank cap"),
         new("skill", nameof(SkillData.level_required), "Learning requirement"),
@@ -261,11 +262,19 @@ public static class StatCatalog
         new("skill", nameof(SkillData.paladin_undead_damage_bonus), "Conditional damage against undead"),
         new("skill", nameof(SkillData.paladin_beacon_healing_percent), "Beacon healing share"),
         new("skill", nameof(SkillData.paladin_guardian_reduction), "Damage reduction of a guardian buff"),
+        new("skill", nameof(SkillData.paladin_party_reduction), "Damage reduction of Intercession"),
+        new("skill", nameof(SkillData.paladin_party_empowered_duration), "Duration of a strengthened party skill"),
+        new("skill", nameof(SkillData.paladin_empowered_ward_per_wisdom), "Strengthened Ward scaling per caster Wisdom"),
+        new("skill", nameof(SkillData.paladin_afterglow_reduction), "Damage reduction of Afterglow"),
+        new("skill", nameof(SkillData.paladin_afterglow_hit_limit), "Most damage Afterglow takes off one hit"),
+        new("skill", nameof(SkillData.paladin_afterglow_hit_limit_per_wisdom), "Afterglow limit scaling per caster Wisdom"),
         new("skill", nameof(SkillData.paladin_sacrifice_share), "Share of an ally's damage the Paladin takes"),
         new("skill", nameof(SkillData.paladin_devotion_bonus), "Bonus to another Paladin skill"),
         new("skill", nameof(SkillData.channel_pulses), "Channel damage pulse count"),
         new("skill", nameof(SkillData.duration_base), "Buff duration, not a stat curve"),
         new("skill", nameof(SkillData.duration_per_level), "Buff duration scaling, not a stat curve"),
+        new("skill", nameof(SkillData.max_rank_duration_bonus), "Buff duration added at the highest rank"),
+        new("skill", nameof(SkillData.ward_per_attribute), "Ward scaling per caster attribute"),
         new("skill", nameof(SkillData.fear_resist_chance_bonus_cap), "Cap on an individual buff's Fear Resist bonus"),
         new("skill", nameof(SkillData.prob_ignore_cleanse), "Buff cleanse resistance chance"),
         new("skill", nameof(SkillData.damage_over_time_bonus_per_charisma_point), "Damage-over-time scaling per caster Charisma"),

@@ -7,7 +7,7 @@
   const { skill } = $derived(mechanics);
 </script>
 
-<!-- Source: server-scripts/TargetBuffSkill.cs:Apply — cooldownReductionPercent shortens each caster skill's remaining cooldown by min(remaining × percentage, 30 seconds), then returns without a buff. -->
+<!-- Source: server-scripts/TargetBuffSkill.cs:TryApplyBuff — cooldownReductionPercent shortens each caster skill's remaining cooldown by min(remaining × percentage, 30 seconds), then returns without a buff. -->
 <div class="space-y-1">
   <h3 class="font-semibold">{statName("cooldown_reduction")}</h3>
   <p class="text-muted-foreground">

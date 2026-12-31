@@ -1,5 +1,6 @@
 import type { LinearValue, SkillDetailView } from "#lib/types/skills.ts";
 import { formatPercent } from "#lib/utils/format.ts";
+import { maxRankDuration } from "#lib/utils/formatSkillEffect.ts";
 import { statField, statFieldName } from "#lib/stats.ts";
 import { paladinValues } from "./paladin-rules.ts";
 import {
@@ -110,7 +111,7 @@ export function skillEffectRows(
         !skill.is_toggle_stance &&
         (skill.duration_base > 0 || skill.duration_per_level > 0) && {
           label: "Duration",
-          value: formatDuration(skill.duration_base, skill.duration_per_level),
+          value: `${formatDuration(skill.duration_base, skill.duration_per_level)}${maxRankDuration(skill)}`,
         },
     ]),
     damage: kept([

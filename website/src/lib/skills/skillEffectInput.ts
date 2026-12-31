@@ -60,7 +60,7 @@ interface AttributeSource {
   song: boolean;
 }
 
-// Source: server-scripts/BuffSkill.cs:GetBuffPowerAttribute,GetDebuffPowerAttribute; TargetBuffSkill.cs:Apply; AreaBuffSkill.cs:GetLeadershipAttributeBonus,Apply — the attribute each caster contributes.
+// Source: server-scripts/BuffSkill.cs:GetBuffPowerAttribute,GetDebuffPowerAttribute; TargetBuffSkill.cs:TryApplyBuff; AreaBuffSkill.cs:GetLeadershipAttributeBonus,TryApplyBuff — the attribute each caster contributes.
 function attributeSource(
   source: BuffBonusAttrSource | DebuffBonusAttrKind,
 ): AttributeSource | null {
@@ -518,6 +518,7 @@ const LINEAR_FIELDS = [
   "paladin_aura_strength",
   "paladin_beacon_healing_percent",
   "paladin_guardian_reduction",
+  "paladin_party_reduction",
   "paladin_sacrifice_share",
   "paladin_devotion_bonus",
 ] as const satisfies readonly (keyof Skill & keyof SkillDetailView)[];
@@ -568,6 +569,7 @@ export function skillEffectInput(
     fear_resist_chance_bonus_cap: skill.fear_resist_chance_bonus_cap,
     duration_base: skill.duration_base,
     duration_per_level: skill.duration_per_level,
+    max_rank_duration_bonus: skill.max_rank_duration_bonus,
     is_permanent: skill.is_permanent,
     is_double_exp_spell: skill.is_double_exp_spell,
     is_invisibility: skill.is_invisibility,
@@ -609,7 +611,13 @@ export function skillEffectInput(
     paladin_aura_percent_per_wisdom: skill.paladin_aura_percent_per_wisdom,
     paladin_aura_empower_duration: skill.paladin_aura_empower_duration,
     paladin_undead_damage_bonus: skill.paladin_undead_damage_bonus,
-    paladin_guardian_intercepts: skill.paladin_guardian_intercepts,
+    ward_per_attribute: skill.ward_per_attribute,
+    paladin_party_empowered_duration: skill.paladin_party_empowered_duration,
+    paladin_empowered_ward_per_wisdom: skill.paladin_empowered_ward_per_wisdom,
+    paladin_afterglow_reduction: skill.paladin_afterglow_reduction,
+    paladin_afterglow_hit_limit: skill.paladin_afterglow_hit_limit,
+    paladin_afterglow_hit_limit_per_wisdom:
+      skill.paladin_afterglow_hit_limit_per_wisdom,
     summoned_monster_id: skill.summoned_monster_id,
     summoned_monster_name: skill.summoned_monster_name,
     summoned_monster_level: skill.summoned_monster_level,
@@ -686,6 +694,7 @@ export function skillEffectInput(
     paladin_aura_strength: skill.paladin_aura_strength,
     paladin_beacon_healing_percent: skill.paladin_beacon_healing_percent,
     paladin_guardian_reduction: skill.paladin_guardian_reduction,
+    paladin_party_reduction: skill.paladin_party_reduction,
     paladin_sacrifice_share: skill.paladin_sacrifice_share,
     paladin_devotion_bonus: skill.paladin_devotion_bonus,
   };
@@ -713,7 +722,10 @@ export function skillEffectInput(
     };
   }
   input.duration_base =
-    skill.duration_base + skill.duration_per_level * (resolvedLevel - 1);
+    skill.duration_base +
+    skill.duration_per_level * (resolvedLevel - 1) +
+    (resolvedLevel === skill.max_level ? skill.max_rank_duration_bonus : 0);
   input.duration_per_level = 0;
+  input.max_rank_duration_bonus = 0;
   return input;
 }

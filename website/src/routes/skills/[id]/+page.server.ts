@@ -194,7 +194,7 @@ const tooltipTokenDependencies: Readonly<Record<string, string>> = {
   CADENCEHEAL: "HEALSHEALTH",
 };
 
-// Source: server-scripts/PaladinAuraSkill.cs:Format; PaladinDevotionSkill.cs:Format,FormatDevotion; PaladinSacrificeSkill.cs:Format; ScriptableSkill.cs:LocalizedToolTip; Buff.cs:ToolTip — the values of the Paladin tooltip tokens at rank 1, with the color the game uses for a Conviction line outside the skill window.
+// Source: server-scripts/PaladinAuraSkill.cs:Format; PaladinDevotionSkill.cs:Format,FormatDevotion; PaladinSacrificeSkill.cs:Format; PaladinPartySkill.cs:Format; PaladinAegisSkill.cs:FormatWard; PaladinAfterglowSkill.cs:Format; ScriptableSkill.cs:LocalizedToolTip; Buff.cs:ToolTip — the values of the Paladin tooltip tokens at rank 1, with the color the game uses for a Conviction line outside the skill window.
 function paladinTooltipValues(skill: SkillDetailView): Record<string, string> {
   const values: Record<string, string> = {
     CONVICTIONCOST: formatNumber(skill.conviction_cost),
@@ -214,10 +214,24 @@ function paladinTooltipValues(skill: SkillDetailView): Record<string, string> {
       ? kindledMercySeconds(devotion)
       : (devotion ??
         skill.paladin_beacon_healing_percent ??
-        skill.paladin_guardian_reduction);
+        skill.paladin_guardian_reduction ??
+        skill.paladin_party_reduction);
   if (bonus) values.PALADINBONUS = formatNumber(bonus.base_value);
   if (devotion) {
     values.RESONANCE = formatNumber(resonanceSeconds(devotion).base_value);
+  }
+  if (skill.paladin_party_empowered_duration > 0) {
+    values.EMPOWEREDTIME = prettySeconds(
+      skill.paladin_party_empowered_duration,
+    );
+  }
+  // The template shows both Wards without the reader's Wisdom, which would make them equal, so the strengthened one names its share.
+  if (skill.paladin_empowered_ward_per_wisdom > 0) {
+    values.EMPOWEREDWARD = `${formatNumber(skill.ward_bonus?.base_value ?? 0)} + ${formatNumber(skill.paladin_empowered_ward_per_wisdom)} per Wisdom`;
+  }
+  if (skill.paladin_afterglow_reduction > 0) {
+    values.REDUCTION = formatNumber(skill.paladin_afterglow_reduction);
+    values.HITLIMIT = `${formatNumber(skill.paladin_afterglow_hit_limit)} + ${formatNumber(skill.paladin_afterglow_hit_limit_per_wisdom)} per Wisdom`;
   }
   return values;
 }
@@ -673,7 +687,7 @@ export const load: PageServerLoad = async ({
     season,
     virtue,
     // Source: server-scripts/Skills.cs:AddOrRefreshBuff — applying a categorized buff expires existing buffs of the same category.
-    // Source: server-scripts/AreaBuffSkill.cs:Apply — a pet-cast area buff skips a target that already has a different buff of its category.
+    // Source: server-scripts/AreaBuffSkill.cs:TryApplyBuff — a pet-cast area buff skips a target that already has a different buff of its category.
     categorySkills: skill.buff_category
       ? query<{ id: string; name: string; mercenary_area_buff: number }>(
           `SELECT s.id, s.name,

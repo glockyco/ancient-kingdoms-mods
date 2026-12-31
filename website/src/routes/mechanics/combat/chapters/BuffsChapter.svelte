@@ -24,6 +24,7 @@
     dispelCalculation,
   } from "#lib/calculation/combat-rules.ts";
   import {
+    AEGIS_WARD_SHARE,
     ATTRIBUTE_RATES,
     BUFF_SHARES,
     DAMAGE_OVER_TIME_SHARES,
@@ -77,8 +78,11 @@
       <a href="/skills/shield_of_faith">Shield of Faith</a> share a group, so each
       replaces the other.
     </p>
-    <!-- Source: server-scripts/Skills.cs:TryAddOrRefreshBuff — a grouped Ward is refused while an active Ward of its group has more capacity left, or as much from another skill or caster. -->
-    <p>A new Ward does not replace a stronger one.</p>
+    <!-- Source: server-scripts/Skills.cs:TryAddOrRefreshBuff,TryApplyCast,ApplyFinishedCast — a grouped Ward is refused while an active Ward of its group has more capacity left, or as much from another skill or caster, and a refused cast costs nothing. -->
+    <p>
+      A new Ward does not replace a stronger one. The cast then costs no Mana
+      and starts no cooldown.
+    </p>
     <!-- Source: server-scripts/Skills.cs:AddOrRefreshBuff -->
     <ul>
       <li>Effects in different groups, or without a group, stack.</li>
@@ -98,7 +102,7 @@
       The tables below show which attribute each caster uses and how much it
       adds.
     </p>
-    <!-- Source: server-scripts/BuffSkill.cs:GetBuffPowerAttribute; TargetBuffSkill.cs:Apply; AreaBuffSkill.cs:Apply — players and mercenaries use Wisdom or Intelligence, Rangers triple it for targeted buffs, and other casters add nothing. -->
+    <!-- Source: server-scripts/BuffSkill.cs:GetBuffPowerAttribute; TargetBuffSkill.cs:TryApplyBuff; AreaBuffSkill.cs:TryApplyBuff — players and mercenaries use Wisdom or Intelligence, Rangers triple it for targeted buffs, and other casters add nothing. -->
     <RefTable caption="Buff Attribute by Caster">
       <thead>
         <tr>
@@ -115,7 +119,7 @@
           <th scope="row">A Player Ranger's Targeted Buffs</th>
           <td>Triple Wisdom or Intelligence</td>
         </tr>
-        <!-- Source: server-scripts/AreaBuffSkill.cs:Apply,GetLeadershipAttributeBonus — player mercenary-area buffs halve and round Wisdom plus Constitution, adding Charisma before halving for Leadership. -->
+        <!-- Source: server-scripts/AreaBuffSkill.cs:TryApplyBuff,GetLeadershipAttributeBonus — player mercenary-area buffs halve and round Wisdom plus Constitution, adding Charisma before halving for Leadership. -->
         <tr>
           <th scope="row">
             A Player's Area Buffs for Mercenaries, Such as
@@ -127,7 +131,7 @@
           <th scope="row"><a href="/skills/leadership">Leadership</a></th>
           <td>(Wisdom + Constitution + Charisma) ÷ 2, <RoundedTerm /></td>
         </tr>
-        <!-- Source: server-scripts/AreaBuffSkill.cs:Apply — relic area buffs use caster level × 10 as their stored attribute. -->
+        <!-- Source: server-scripts/AreaBuffSkill.cs:TryApplyBuff — relic area buffs use caster level × 10 as their stored attribute. -->
         <tr>
           <th scope="row">
             Relic Area Buffs, Such as
@@ -143,7 +147,7 @@
     </RefTable>
     <!-- Source: server-scripts/Buff.cs:Buff; Wisdom.cs:GetHealingPerSecondBuffBonus; Combat.cs:DealDamageAt — positive non-song effects, including damageShield in DealDamageAt, add the selected attribute, with per-effect rounding. -->
     <!-- Source: server-scripts/Buff.cs:damageBonus,magicDamageBonus — Leadership adds its stored buff attribute to both listed damage bonuses. -->
-    <!-- Source: server-scripts/Buff.cs:healthMaxBonus; TargetBuffSkill.cs:Apply; AreaBuffSkill.cs:Apply — the calculated Health value is a maximum-Health bonus, while Ward uses the calculated value as its capacity. -->
+    <!-- Source: server-scripts/Buff.cs:healthMaxBonus; TargetBuffSkill.cs:TryApplyBuff; AreaBuffSkill.cs:TryApplyBuff — the calculated Health value is a maximum-Health bonus, while Ward uses the calculated value as its capacity. -->
     <!-- Source: server-scripts/BuffSkill.cs:UsesWisdomForDefensiveBonuses; Wisdom.cs:MaxHealthBuffBonus,DefenseBuffBonus,ResistanceBuffBonus — Wisdom-scaled targeted buffs and ordinary area buffs use 160% for maximum Health, 12% for Armor Class and 13.5% for each resist. -->
     <RefTable caption="What the Buff Attribute Adds to Each Effect">
       <thead>
@@ -165,7 +169,9 @@
         <tr>
           <th scope="row">Ward Capacity</th>
           <td>
-            Listed capacity + {percent(BUFF_SHARES.ward)} of buff attribute
+            Listed capacity + {percent(BUFF_SHARES.ward)} of buff attribute, or {percent(
+              AEGIS_WARD_SHARE,
+            )} for <a href="/skills/aegis_of_light">Aegis of Light</a>
           </td>
         </tr>
         <tr>
@@ -481,7 +487,7 @@
   </Topic>
 
   <Topic id="cleanse">
-    <!-- Source: server-scripts/Buff.cs:Buff; BuffSkill.cs:GetCleanseCountersRemoved; TargetBuffSkill.cs:Apply; AreaBuffSkill.cs:Apply — each debuff starts with three layers; the four 10-yd player area cleanses affect living, visible players and pets, without a party gate; Remedy is targeted. -->
+    <!-- Source: server-scripts/Buff.cs:Buff; BuffSkill.cs:GetCleanseCountersRemoved; TargetBuffSkill.cs:TryApplyBuff; AreaBuffSkill.cs:TryApplyBuff — each debuff starts with three layers; the four 10-yd player area cleanses affect living, visible players and pets, without a party gate; Remedy is targeted. -->
     <!-- Source: server-scripts/TargetBuffSkill.cs:HasMatchingCleanseDebuff — a cleanse matches debuffs that share one of its disease, poison, cold, fire or magic flags. -->
     <p>
       A cleanse removes layers from debuffs of the types it lists: disease,

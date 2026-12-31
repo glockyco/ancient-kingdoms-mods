@@ -1,8 +1,8 @@
 import type { ClassName } from "#lib/utils/classes.ts";
 import type { ClassGuide } from "#lib/types/classes.ts";
 import {
+  AEGIS_WARD_SHARE,
   ATTRIBUTE_RATES as RATES,
-  BUFF_SHARES,
   WISDOM_BUFF_SHARES,
 } from "#lib/calculation/attribute-rules.ts";
 import { formatPercent } from "#lib/calculation/format.ts";
@@ -65,7 +65,7 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
       {
         text: "Cleanse removes only poison and disease effects. A debuff with Cleanse Resist above 0% can need more than one cast. At 100% Cleanse Resist it cannot be cleansed.",
         source:
-          "Source: server-scripts/TargetBuffSkill.cs:HasMatchingCleanseDebuff,Apply; server-scripts/BuffSkill.cs:GetCleanseCountersRemoved — matching debuff types, cleanse counters, and resistance that changes the counters removed",
+          "Source: server-scripts/TargetBuffSkill.cs:HasMatchingCleanseDebuff,TryApplyBuff; server-scripts/BuffSkill.cs:GetCleanseCountersRemoved — matching debuff types, cleanse counters, and resistance that changes the counters removed",
         href: "/mechanics/combat#cleanse",
         linkText: "Cleanse Rules",
       },
@@ -259,9 +259,9 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
   },
   paladin: {
     attributes: {
-      text: `${CONSTITUTION} ${STRENGTH} Each Wisdom point adds ${RATES.directHealPerWisdom} to direct heals, up to a ${RATES.maxHealBonus} bonus, and ${BUFF_SHARES.ward} to the Ward your skills grant. Wisdom also strengthens your auras. ${INTELLIGENCE}`,
+      text: `${CONSTITUTION} ${STRENGTH} Each Wisdom point adds ${RATES.directHealPerWisdom} to direct heals, up to a ${RATES.maxHealBonus} bonus, and ${AEGIS_WARD_SHARE} to the Ward of Aegis of Light. Wisdom also strengthens your auras. ${INTELLIGENCE}`,
       source:
-        "Source: server-scripts/Constitution.cs:GetHealthBonus,GetBlockChanceBonus; server-scripts/Strength.cs:GetDamageBonus; server-scripts/Wisdom.cs:GetHealBonus; server-scripts/TargetBuffSkill.cs:Apply; server-scripts/AreaBuffSkill.cs:Apply; server-scripts/PaladinAuraSkill.cs:WisdomBonus; server-scripts/Intelligence.cs:GetManaBonus,GetManaPercentBonus,GetDamageBonus,GetMagicDamageBonus — attribute effects, Ward scaling and aura scaling",
+        "Source: server-scripts/Constitution.cs:GetHealthBonus,GetBlockChanceBonus; server-scripts/Strength.cs:GetDamageBonus; server-scripts/Wisdom.cs:GetHealBonus; server-scripts/TargetBuffSkill.cs:TryApplyBuff; server-scripts/BuffSkill.cs:GetWardAttributeBonus; server-scripts/PaladinAuraSkill.cs:WisdomBonus; server-scripts/Intelligence.cs:GetManaBonus,GetManaPercentBonus,GetDamageBonus,GetMagicDamageBonus — attribute effects, Ward scaling and aura scaling",
     },
     equipment: {
       text: "Your off-hand holds a shield. You cannot use a shield with a two-handed weapon. Skills that need a shield do not work with a broken one.",
@@ -281,6 +281,13 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
         text: "You can keep one aura active. It costs no Mana and helps you and your party within 12 yd until you turn it off or die. After you turn on an aura, wait 10 seconds before you switch to another.",
         source:
           "Source: server-scripts/PlayerSkills.cs:TogglePaladinAura,RefreshPaladinAura,StopPaladinAura; server-scripts/BardSongSkill.cs:CollectPartyInRange — one active aura index, a cooldown shared by all auras, and an aura that stops at zero health",
+      },
+      {
+        text: "Last Sanctuary turns on all of your learned auras for 15 seconds. Your former aura continues afterwards.",
+        source:
+          "Source: server-scripts/PlayerSkills.cs:StartLastSanctuary,EndLastSanctuary — every learned aura is active during the buff, and only the former one stays",
+        href: "/skills/last_sanctuary",
+        linkText: "Last Sanctuary",
       },
       {
         text: "Vigil of Dawn and Hold the Line end when you take off your shield or it breaks.",

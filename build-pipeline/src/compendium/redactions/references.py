@@ -75,6 +75,7 @@ PROVIDES: frozenset[tuple[str, str]] = frozenset(
         ("skills", "reaper_pet_id"),
         # These references grant a skill.
         ("pet_skills", "skill_id"),
+        ("pets", "emergency_heal_skill_id"),
         ("items", "potion_buff_id"),
         ("items", "food_buff_id"),
         ("items", "scroll_skill_id"),

@@ -328,6 +328,7 @@ public class SkillExporter : BaseExporter
         {
             skillData.duration_base = buffSkill.buffTime.baseValue;
             skillData.duration_per_level = buffSkill.buffTime.bonusPerLevel;
+            skillData.max_rank_duration_bonus = buffSkill.maxRankDurationBonus;
             skillData.remain_after_death = buffSkill.remainAfterDeath;
             skillData.buff_category = RequiredText(buffSkill.categoryBuff, $"The buff category of skill '{skill.name}'");
             skillData.is_invisibility = buffSkill.invisibility;
@@ -349,6 +350,7 @@ public class SkillExporter : BaseExporter
             skillData.is_cleanse = buffSkill.isCleanseSpell;
             skillData.is_dispel = buffSkill.isDispel;
             skillData.ward_bonus = new LinearStatBonus { base_value = buffSkill.wardBonus.baseValue, bonus_per_level = buffSkill.wardBonus.bonusPerLevel };
+            skillData.ward_per_attribute = buffSkill.wardBonusPerWisdom;
             skillData.fear_resist_chance_bonus = new LinearStatBonusFloat { base_value = buffSkill.fearResistChanceBonus.baseValue, bonus_per_level = buffSkill.fearResistChanceBonus.bonusPerLevel };
             skillData.fear_resist_chance_bonus_cap = buffSkill.fearResistChanceBonusCap;
             skillData.is_blindness = buffSkill.isBlindness;
@@ -537,7 +539,7 @@ public class SkillExporter : BaseExporter
         skillData.is_necromancer_reaper_form = skill.TryCast<Il2Cpp.NecromancerReaperFormSkill>() != null;
     }
 
-    // Source: server-scripts/PaladinAuraSkill.cs:Power; PaladinStrikeSkill.cs:bonusVsUndead; PaladinBeaconSkill.cs:healingPercent; PaladinGuardianSkill.cs:reduction; PaladinSacrificeSkill.cs:share; PaladinDevotionSkill.cs:bonus; PlayerSkills.cs:ConvictionCost
+    // Source: server-scripts/PaladinAuraSkill.cs:Power; PaladinStrikeSkill.cs:bonusVsUndead; PaladinBeaconSkill.cs:healingPercent; PaladinGuardianSkill.cs:reduction; PaladinPartySkill.cs:reduction,empoweredDuration; PaladinAegisSkill.cs:empoweredWardPerWisdom; PaladinAfterglowSkill.cs:reductionPercent,baseHitLimit,hitLimitPerWisdom; PaladinSacrificeSkill.cs:share; PaladinDevotionSkill.cs:bonus; PlayerSkills.cs:ConvictionCost
     private void PopulatePaladinSkillFields(Il2Cpp.ScriptableSkill skill, SkillData skillData)
     {
         // Source: server-scripts/PaladinAuraSkill.cs:Empowered — only a player's aura can be strengthened, so a mercenary's skills spend no Conviction.
@@ -570,9 +572,26 @@ public class SkillExporter : BaseExporter
 
         var guardian = skill.TryCast<Il2Cpp.PaladinGuardianSkill>();
         if (guardian != null)
-        {
             skillData.paladin_guardian_reduction = Linear(guardian.reduction);
-            skillData.paladin_guardian_intercepts = guardian.intercept;
+
+        var party = skill.TryCast<Il2Cpp.PaladinPartySkill>();
+        if (party != null)
+        {
+            // Last Sanctuary activates auras and leaves the reduction unused.
+            if (!party.isLastSanctuary) skillData.paladin_party_reduction = Linear(party.reduction);
+            skillData.paladin_party_empowered_duration = party.empoweredDuration;
+        }
+
+        var aegis = skill.TryCast<Il2Cpp.PaladinAegisSkill>();
+        if (aegis != null)
+            skillData.paladin_empowered_ward_per_wisdom = aegis.empoweredWardPerWisdom;
+
+        var afterglow = skill.TryCast<Il2Cpp.PaladinAfterglowSkill>();
+        if (afterglow != null)
+        {
+            skillData.paladin_afterglow_reduction = afterglow.reductionPercent;
+            skillData.paladin_afterglow_hit_limit = afterglow.baseHitLimit;
+            skillData.paladin_afterglow_hit_limit_per_wisdom = afterglow.hitLimitPerWisdom;
         }
 
         var sacrifice = skill.TryCast<Il2Cpp.PaladinSacrificeSkill>();

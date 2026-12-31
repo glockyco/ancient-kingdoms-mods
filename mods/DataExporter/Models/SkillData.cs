@@ -133,9 +133,18 @@ public class SkillData
     public float paladin_undead_damage_bonus { get; set; }
     /// <summary>Beacon: healing in percent.</summary>
     public LinearStatBonus paladin_beacon_healing_percent { get; set; }
-    /// <summary>Guardian buff: damage reduction in percent.</summary>
+    /// <summary>Hold the Line: damage reduction in percent.</summary>
     public LinearStatBonus paladin_guardian_reduction { get; set; }
-    public bool paladin_guardian_intercepts { get; set; }
+    /// <summary>Intercession: reduction of direct damage to everyone it reaches, in percent.</summary>
+    public LinearStatBonus paladin_party_reduction { get; set; }
+    /// <summary>Seconds that Conviction makes Intercession last, or keeps Last Sanctuary's auras empowered.</summary>
+    public float paladin_party_empowered_duration { get; set; }
+    /// <summary>Aegis of Light: Ward per point of Wisdom when it spends Conviction.</summary>
+    public float paladin_empowered_ward_per_wisdom { get; set; }
+    /// <summary>Afterglow: reduction of direct damage in percent, and the most it takes off one hit.</summary>
+    public int paladin_afterglow_reduction { get; set; }
+    public int paladin_afterglow_hit_limit { get; set; }
+    public int paladin_afterglow_hit_limit_per_wisdom { get; set; }
     /// <summary>Divine Sacrifice: share of an ally's damage that the Paladin takes, in percent.</summary>
     public LinearStatBonus paladin_sacrifice_share { get; set; }
     /// <summary>Passive that strengthens another Paladin skill.</summary>
@@ -157,6 +166,8 @@ public class SkillData
     // === BuffSkill fields (when skill_type = buff or debuff) ===
     public float duration_base { get; set; }
     public float duration_per_level { get; set; }
+    /// <summary>Seconds added at the highest rank only.</summary>
+    public float max_rank_duration_bonus { get; set; }
     public bool remain_after_death { get; set; }
     public string buff_category { get; set; } = "";
 
@@ -183,6 +194,8 @@ public class SkillData
     public bool is_cleanse { get; set; }
     public bool is_dispel { get; set; }
     public LinearStatBonus ward_bonus { get; set; }
+    /// <summary>Ward capacity per point of the caster's buff attribute.</summary>
+    public float ward_per_attribute { get; set; }
     public LinearStatBonusFloat fear_resist_chance_bonus { get; set; }
     public float fear_resist_chance_bonus_cap { get; set; }
     public bool is_blindness { get; set; }

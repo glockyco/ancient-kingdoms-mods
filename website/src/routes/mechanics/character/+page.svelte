@@ -6,6 +6,7 @@
   import Calculation from "#lib/components/Calculation.svelte";
   import RoundingDefinition from "#lib/components/RoundingDefinition.svelte";
   import {
+    AEGIS_WARD_SHARE,
     ATTRIBUTE_RATES as RATES,
     BOW_DEXTERITY_SHARE,
     BUFF_SHARES,
@@ -172,7 +173,7 @@
             </td>
           </tr>
           <!-- Source: server-scripts/Wisdom.cs:GetHealBonus — direct heals gain 0.3% per Wisdom point, tripled for Rangers and capped at 500%. -->
-          <!-- Source: server-scripts/Buff.cs:healthMaxBonus,defenseBonus,magicResistBonus; server-scripts/BuffSkill.cs:GetBuffPowerAttribute; server-scripts/TargetBuffSkill.cs:Apply; server-scripts/AreaBuffSkill.cs:Apply — protective buffs select Intelligence or Wisdom, with targeted Ranger buffs tripling that attribute. -->
+          <!-- Source: server-scripts/Buff.cs:healthMaxBonus,defenseBonus,magicResistBonus; server-scripts/BuffSkill.cs:GetBuffPowerAttribute; server-scripts/TargetBuffSkill.cs:TryApplyBuff; server-scripts/AreaBuffSkill.cs:TryApplyBuff — protective buffs select Intelligence or Wisdom, with targeted Ranger buffs tripling that attribute. -->
           <tr class="border-b">
             <th class="p-2 font-medium text-foreground">Wisdom</th>
             <td class="p-2">
@@ -181,11 +182,15 @@
                 point, or {RATES.rangerDirectHealPerWisdom} for Rangers, up to a
                 {RATES.maxHealBonus} bonus.
               </span>
-              <!-- Source: server-scripts/BuffSkill.cs:UsesWisdomForDefensiveBonuses; server-scripts/Wisdom.cs:MaxHealthBuffBonus,DefenseBuffBonus,ResistanceBuffBonus — Wisdom-scaled buffs add 1.6 maximum Health, 12% Armor Class and 13.5% of each resist per point, while Ward and Intelligence-scaled buffs keep 2 and 15%. -->
+              <!-- Source: server-scripts/BuffSkill.cs:UsesWisdomForDefensiveBonuses,GetWardAttributeBonus; server-scripts/Wisdom.cs:MaxHealthBuffBonus,DefenseBuffBonus,ResistanceBuffBonus — Wisdom-scaled buffs add 1.6 maximum Health, 12% Armor Class and 13.5% of each resist per point, while Ward and Intelligence-scaled buffs keep 2 and 15%. -->
               <span class="block">
                 Wisdom strengthens protective buffs unless the skill uses
                 Intelligence. Each point adds {WISDOM_BUFF_SHARES.health} to the maximum
                 Hit Points and {BUFF_SHARES.ward} to the Ward the buff grants, rounded.
+                <a href="/skills/aegis_of_light" class="reference-link">
+                  Aegis of Light
+                </a>
+                gains {AEGIS_WARD_SHARE} Ward per point.
               </span>
               <span class="block">
                 Wisdom also adds {formatPercent(WISDOM_BUFF_SHARES.armorClass)} of
@@ -208,7 +213,7 @@
                   Final Cadence
                 </a> use Charisma instead of Wisdom.
               </span>
-              <!-- Source: server-scripts/TargetHealSkill.cs:GetHealingAmount,Apply; server-scripts/TargetBuffSkill.cs:Apply; server-scripts/NecromancerDeathBloomSkill.cs:Apply — ordinary scroll healing and buffs skip attributes, but pet and mercenary healing uses the player's Wisdom bonus. -->
+              <!-- Source: server-scripts/TargetHealSkill.cs:GetHealingAmount,Apply; server-scripts/TargetBuffSkill.cs:TryApplyBuff; server-scripts/NecromancerDeathBloomSkill.cs:Apply — ordinary scroll healing and buffs skip attributes, but pet and mercenary healing uses the player's Wisdom bonus. -->
               <span class="block">
                 <a href="/skills/death_bloom" class="reference-link">
                   Death Bloom

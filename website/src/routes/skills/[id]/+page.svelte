@@ -118,7 +118,7 @@
   const isGroupedWard = $derived((skill.ward_bonus?.base_value ?? 0) > 0);
   // Source: server-scripts/BardSongSkill.cs:TryApplyAuraBuff — other grouped Bard songs compare their strength.
   const isGroupedSong = $derived(skill.is_bard_song && !isGroupedWard);
-  // Source: server-scripts/AreaBuffSkill.cs:Apply — a pet-cast area buff skips a target that already has a different buff of its category. Bard songs are not AreaBuffSkill.
+  // Source: server-scripts/AreaBuffSkill.cs:TryApplyBuff — a pet-cast area buff skips a target that already has a different buff of its category. Bard songs are not AreaBuffSkill.
   const groupHasMercenaryAreaBuff = $derived(
     !isGroupedSong &&
       ((skill.skill_type === "area_buff" &&
@@ -343,7 +343,7 @@
       {#if skill.is_pet_skill}
         <IconBadge topic="pet">Targets Pets</IconBadge>
       {/if}
-      <!-- Source: server-scripts/AreaBuffSkill.cs:Apply, server-scripts/AreaHealSkill.cs:Apply, server-scripts/TargetHealSkill.cs:Apply — mercenary targeting branches require a player caster. -->
+      <!-- Source: server-scripts/AreaBuffSkill.cs:TryApplyBuff, server-scripts/AreaHealSkill.cs:Apply, server-scripts/TargetHealSkill.cs:Apply — mercenary targeting branches require a player caster. -->
       {#if skill.is_mercenary_skill && !data.usedByPets.some((pet) => pet.is_mercenary)}
         <IconBadge topic="mercenary">Targets Mercenaries</IconBadge>
       {/if}

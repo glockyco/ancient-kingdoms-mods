@@ -1,5 +1,7 @@
 <script lang="ts">
+  import { formatSeconds } from "#lib/calculation/format.ts";
   import { MAX_CONVICTION } from "#lib/skills/paladin-rules.ts";
+  import { formatNumber } from "#lib/utils/format.ts";
   import { getMechanicsContext } from "./context";
 
   const mechanics = getMechanicsContext();
@@ -50,12 +52,6 @@
       If a monster's direct hit uses up the Ward while you are within 16 yd of
       its wearer, you gain 1 Conviction. Damage over time does not count.
     </p>
-  {:else if skill.id === "intercession"}
-    <!-- Source: server-scripts/PaladinGuardianSkill.cs:Protect; PaladinVigilSkill.cs:GrantProtector. -->
-    <p>
-      When it reduces a hit while you are within 16 yd of its target, you gain 1
-      Conviction.
-    </p>
   {:else if skill.id === "merciful_light" || skill.id === "lay_on_hands" || skill.id === "chorus_of_mercy"}
     <!-- Source: server-scripts/PlayerSkills.cs:OnRescueHeal; TargetHealSkill.cs:Apply; AreaHealSkill.cs:Apply — one shared 10s timer for every rescue heal. -->
     <p>
@@ -87,12 +83,23 @@
         <!-- Source: server-scripts/PaladinSacrificeSkill.cs:Apply. -->
         You then take a 10% larger share, such as 20% instead of 10% at rank 1.
       {:else if skill.id === "last_sanctuary"}
-        <!-- Source: server-scripts/AreaBuffSkill.cs:Apply — the Wisdom part is doubled too. -->
-        Each Ward then absorbs twice as much, including the Wisdom bonus.
+        <!-- Source: server-scripts/PlayerSkills.cs:StartLastSanctuary,EmpowerEnd — a fixed time without Divine Resonance's bonus. -->
+        All auras it activates are then empowered for the first {formatSeconds(
+          skill.paladin_party_empowered_duration,
+        )}. Divine Resonance does not make this time longer.
+      {:else if skill.id === "aegis_of_light"}
+        <!-- Source: server-scripts/PaladinAegisSkill.cs:EmpoweredWard,TryGrantBuff — the larger share replaces the ordinary one, and a refused Ward spends nothing. -->
+        Each point of Wisdom then adds {formatNumber(
+          skill.paladin_empowered_ward_per_wisdom,
+        )} instead of {formatNumber(skill.ward_per_attribute)} to the Ward, rounded.
+      {:else if skill.id === "intercession"}
+        <!-- Source: server-scripts/PaladinPartySkill.cs:TryActivate. -->
+        It then lasts {formatSeconds(skill.paladin_party_empowered_duration)} instead
+        of {formatSeconds(skill.duration_base)}.
       {/if}
     </p>
-    {#if skill.conviction_cost === 3}
-      <!-- Source: server-scripts/PlayerSkills.cs:SpendConviction — spending 3 points empowers the active aura. -->
+    {#if skill.conviction_cost === 3 && skill.id !== "last_sanctuary"}
+      <!-- Source: server-scripts/PlayerSkills.cs:SpendConviction,StartLastSanctuary — spending 3 points empowers the active aura, except for Last Sanctuary. -->
       <p>
         Spending the Conviction also
         <a class="reference-link" href="/mechanics/combat#conviction">

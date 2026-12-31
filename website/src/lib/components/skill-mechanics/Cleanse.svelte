@@ -13,7 +13,7 @@
   );
 </script>
 
-<!-- Source: server-scripts/AreaBuffSkill.cs:Apply; TargetBuffSkill.cs:HasMatchingCleanseDebuff,Apply; BuffSkill.cs:GetCleanseCountersRemoved — area cleanses collect living visible players/pets without a party check; matching types are disease/poison/cold/fire/magic. -->
+<!-- Source: server-scripts/AreaBuffSkill.cs:TryApplyBuff; TargetBuffSkill.cs:HasMatchingCleanseDebuff,TryApplyBuff; BuffSkill.cs:GetCleanseCountersRemoved — area cleanses collect living visible players/pets without a party check; matching types are disease/poison/cold/fire/magic. -->
 <div class="space-y-1">
   <h3 class="font-semibold">
     <a href="/mechanics/combat#cleanse" class="reference-link"> Cleanse </a>

@@ -161,7 +161,7 @@
   </MechanicsSection>
 
   <MechanicsSection id="binding-and-travel">
-    <!-- Source: server-scripts/Npc.cs:InteractNpc; Player.cs:UserCode_CmdBindPlayer; TargetBuffSkill.cs:Apply; ScrollItem.cs:UseAfterCast; website/data/compendium.db:skills.bind_affinity — confirming a binder or bind spell saves the player's current zone and position; Bind Affinity belongs to Ranger, Cleric, Wizard, Druid, Necromancer and Paladin. -->
+    <!-- Source: server-scripts/Npc.cs:InteractNpc; Player.cs:UserCode_CmdBindPlayer; TargetBuffSkill.cs:TryApplyBuff; ScrollItem.cs:UseAfterCast; website/data/compendium.db:skills.bind_affinity — confirming a binder or bind spell saves the player's current zone and position; Bind Affinity belongs to Ranger, Cleric, Wizard, Druid, Necromancer and Paladin. -->
     <p>
       To set your bind point, speak to a <a
         href="/npcs?npcs.role_keys=is_soul_binder"

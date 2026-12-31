@@ -11,6 +11,8 @@ import { statField, statFieldName, formatStatField } from "#lib/stats.ts";
 export interface ScalingColumn {
   label: string;
   field: LinearValue;
+  /** Added at the highest rank only. */
+  maxRankBonus?: { rank: number; value: number };
   energyReduction?: number;
   songPoints?: number[];
   isPercent: boolean;
@@ -216,6 +218,9 @@ export function scalingColumns(
         base_value: skill.duration_base,
         bonus_per_level: skill.duration_per_level,
       },
+      maxRankBonus: skill.max_rank_duration_bonus
+        ? { rank: skill.max_level, value: skill.max_rank_duration_bonus }
+        : undefined,
       isPercent: false,
       suffix: "s",
     });
@@ -316,7 +321,10 @@ export function rageCostLabel(
     : `${formatRange(first, last)} by rank`;
 }
 export function computeScalingValue(col: ScalingColumn, level: number): string {
-  const linear = col.field.base_value + col.field.bonus_per_level * (level - 1);
+  const linear =
+    col.field.base_value +
+    col.field.bonus_per_level * (level - 1) +
+    (col.maxRankBonus?.rank === level ? col.maxRankBonus.value : 0);
   const raw = col.songPoints
     ? songRankValue(col.field.base_value, col.songPoints, level)
     : rageCost(linear, col.energyReduction);
