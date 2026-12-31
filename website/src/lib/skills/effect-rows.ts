@@ -82,10 +82,23 @@ const MERCENARY_RANK_FIELDS = new Set<keyof SkillDetailView>([
   "accuracy_bonus",
 ]);
 
+// Source: server-scripts/AreaBuffSkill.cs:TryApplyBuff; TargetBuffSkill.cs:TryApplyBuff — cleanse, teleport and cooldown-reduction spells apply no buff, so their duration is never used.
+function hasTimedEffect(skill: SkillDetailView): boolean {
+  return (
+    !skill.is_cleanse &&
+    !skill.is_teleport &&
+    !hasLinearValue(skill.cooldown_reduction_percent) &&
+    !skill.is_necromancer_reaper_form &&
+    !skill.paladin_aura_kind &&
+    !skill.is_toggle_stance &&
+    (skill.duration_base > 0 || skill.duration_per_level > 0)
+  );
+}
+
 /** What a skill does, as labelled values. */
 export function skillEffectRows(
   skill: SkillDetailView,
-  { hasDamage, hasAnyBonuses }: Pick<SkillFacts, "hasDamage" | "hasAnyBonuses">,
+  { hasDamage }: Pick<SkillFacts, "hasDamage">,
 ): EffectRows {
   const kept = (rows: (EffectRow | false | null | undefined | "")[]) =>
     rows.filter((row): row is EffectRow => !!row);
@@ -105,14 +118,10 @@ export function skillEffectRows(
   return {
     basics: kept([
       hasDamage && type("Damage Type", skill.damage_type),
-      hasAnyBonuses &&
-        !skill.is_necromancer_reaper_form &&
-        !skill.paladin_aura_kind &&
-        !skill.is_toggle_stance &&
-        (skill.duration_base > 0 || skill.duration_per_level > 0) && {
-          label: "Duration",
-          value: `${formatDuration(skill.duration_base, skill.duration_per_level)}${maxRankDuration(skill)}`,
-        },
+      hasTimedEffect(skill) && {
+        label: "Duration",
+        value: `${formatDuration(skill.duration_base, skill.duration_per_level)}${maxRankDuration(skill)}`,
+      },
     ]),
     damage: kept([
       number("Skill Damage", skill.damage),
