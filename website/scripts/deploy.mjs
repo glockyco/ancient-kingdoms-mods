@@ -79,6 +79,9 @@ run("pnpm", ["-w", "run", "check:database"]);
 // What a patch or an edited rule removed or changed has to be explained before it goes live.
 run("pnpm", ["-w", "run", "check:changes"]);
 run("pnpm", ["-w", "run", "check:redactions"]);
+// CI has no decompiled game code, so only these tie the site's rules and races to the game.
+run("pnpm", ["-w", "run", "check:citations"]);
+run("pnpm", ["-w", "run", "check:classes"]);
 
 // Builds and signs the mod downloads, so only this step gets the key.
 run("pnpm", ["run", "prebuild"], process.env);

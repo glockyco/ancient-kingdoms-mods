@@ -30,6 +30,7 @@ function releaseChecks() {
     ["database", "pnpm", "check:database"],
     ["changes", "pnpm", "check:changes"],
     ["citations", "pnpm", "check:citations"],
+    ["classes", "pnpm", "check:classes"],
     ["redactions", "pnpm", "check:redactions"],
     ["check", "pnpm", "check"],
     ["lint", "pnpm", "lint"],
