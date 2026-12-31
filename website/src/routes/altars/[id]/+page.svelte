@@ -13,6 +13,7 @@
     formatDuration,
     formatNumber,
     formatPercent as formatFraction,
+    formatRange,
   } from "#lib/utils/format.ts";
   import type { AltarWave } from "#lib/types/altars.ts";
   import {
@@ -25,6 +26,13 @@
 
   // Determine if this is a forgotten altar (has tiered rewards)
   const isForgotten = $derived(data.altar.type === "forgotten");
+
+  // The sum of level and veteran points from which each tier drops
+  const rewardFrom = $derived({
+    magic: Number(data.altar.magic_reward_threshold),
+    epic: Number(data.altar.epic_reward_threshold),
+    legendary: Number(data.altar.legendary_reward_threshold),
+  });
 
   // Veteran scaling state (only used for Forgotten Altars)
   // Start at the altar's minimum level requirement (capture initial value only)
@@ -283,8 +291,11 @@
       <!-- Source: server-scripts/DefaultEvent.cs:SummonMonsters — reward quality uses player level plus total veteran points, with thresholds at 40, 50, and 150 -->
       <p class="text-muted-foreground mb-4">
         Your level plus your total veteran points determines the reward: below
-        40 gives common, 40 - 49 magic, 50 - 149 epic, and 150 or more
-        legendary.
+        {formatNumber(rewardFrom.magic)} gives common, {formatRange(
+          rewardFrom.magic,
+          rewardFrom.epic - 1,
+        )} magic, {formatRange(rewardFrom.epic, rewardFrom.legendary - 1)} epic, and
+        {formatNumber(rewardFrom.legendary)} or more legendary.
       </p>
       <div class="grid gap-4 sm:grid-cols-2">
         {#each data.rewards as reward (reward.tier)}

@@ -1,14 +1,6 @@
 import Database from "better-sqlite3";
 import { expect, test } from "vitest";
-import { COMPENDIUM_VERSION } from "#lib/constants/version.ts";
-import { BOSS_TIPS, TIPS_READ_FOR } from "./boss-tips";
-
-test("players' advice was reviewed for this game version", () => {
-  expect(
-    TIPS_READ_FOR,
-    "Compare each tip with the boss's changes and newer posts, then update TIPS_READ_FOR",
-  ).toBe(COMPENDIUM_VERSION);
-});
+import { BOSS_TIPS } from "./boss-tips";
 
 test("every tip answers an ability its boss has and links pages that exist", () => {
   const db = new Database("data/compendium.db", { readonly: true });

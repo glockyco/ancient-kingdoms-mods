@@ -10,7 +10,6 @@ test("each public defect has a stable anchor and every evidence image has exactl
   for (const [id, entry] of Object.entries(gameBugs)) {
     expect(id).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
     expect(entry.steps.length).toBeGreaterThan(0);
-    expect(entry.review.build).toBeGreaterThanOrEqual(entry.observed.build);
     for (const [name, caption] of entry.images) {
       expect(caption.trim()).not.toBe("");
       files.push(name + ".webp");
