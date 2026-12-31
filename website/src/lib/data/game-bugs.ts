@@ -16,29 +16,18 @@ export interface GameBug {
   cause: string;
   images: readonly (readonly [file: string, caption: string])[];
   observed: Build;
-  reproducedAgain?: Build;
-  review: Build & {
+  /** `method` says how a later test differs from the steps. */
+  reproducedAgain?: Build & { method?: string };
+  /** What supports the finding beside the test in the game. */
+  review: {
     evidence: "source" | "export" | "source and export";
     status: "supported" | "unresolved";
   };
 }
 
-const reviewBuild = { version: "0.10.9.7", build: 27811449 };
-const source = {
-  ...reviewBuild,
-  evidence: "source",
-  status: "supported",
-} as const;
-const exported = {
-  ...reviewBuild,
-  evidence: "export",
-  status: "supported",
-} as const;
-const both = {
-  ...reviewBuild,
-  evidence: "source and export",
-  status: "supported",
-} as const;
+const source = { evidence: "source", status: "supported" } as const;
+const exported = { evidence: "export", status: "supported" } as const;
+const both = { evidence: "source and export", status: "supported" } as const;
 const build25863605 = { version: "0.9.35.1", build: 25863605 };
 const build25548782 = { version: "0.9.34.0", build: 25548782 };
 const itemText = { version: "0.9.37.2", build: 26187479 };
@@ -60,9 +49,15 @@ export const gameBugs = {
     ],
     expected:
       "Allocating ranks preserves earned progression and resetting returns every point spent.",
+    // Source: server-scripts/PlayerSkills.cs:GetTotalVeteranPoints,ResetVeteranSkillPoints,UserCode_CmdUpgradeVeteran__Int32 — the first two add one point per rank, and an upgrade subtracts upgradeRequiredSkillPoints.
     cause:
       "PlayerSkills.GetTotalVeteranPoints and ResetVeteranSkillPoints count ranks. The upgrade command charges each rank's full point cost.",
     observed: build25863605,
+    reproducedAgain: {
+      version: "0.10.9.7",
+      build: 27811449,
+      method: "with a skill that costs 2 points, but not on a Bard",
+    },
     review: both,
     images: [
       ["veteran-two-point-before", "The one-point ranks leave VT at 60."],
@@ -89,6 +84,7 @@ export const gameBugs = {
       "Dropping it onto the first slot hid the bag in both tests on 0.10.7.4. Available storage fell from four slots to zero. The screenshots below show the original test on 0.9.34.0.",
     ],
     expected: "Every slot supplied by the bag rejects this move.",
+    // Source: server-scripts/PlayerInventory.cs:OnDragAndDrop_InventorySlot_InventorySlot — an equipped backpack is refused only when slotIndices[1] > 24.
     cause:
       "PlayerInventory.OnDragAndDrop_InventorySlot_InventorySlot checks destinations above index 24. The first storage slot is index 24.",
     observed: build25548782,
@@ -115,6 +111,7 @@ export const gameBugs = {
       "Read the scroll and try to drink the elixir within five seconds. In both tests the character became visible. The elixir remained in inventory and its ten-second recharge started.",
     ],
     expected: "Refusing the potion leaves invisibility and recharge unchanged.",
+    // Source: server-scripts/PotionItem.cs:Use; UsableItem.cs:Use — base.Use calls RemoveInvisibility and SetItemCooldown before the potion checks the dungeon.
     cause:
       "PotionItem.Use calls UsableItem.Use before checking the dungeon restriction. The base method removes invisibility.",
     observed: build25863605,
@@ -137,6 +134,7 @@ export const gameBugs = {
       "Accept and check Mana before regeneration. In two trials a Druid with 1\u202F060 Health and 880 Mana returned with 212 Mana.",
     ],
     expected: "Restoring 20% of maximum Mana would give that Druid 176 Mana.",
+    // Source: server-scripts/Player.cs:UserCode_CmdResurrect__Int32__Single__Single__NetworkIdentity; EnergyResource.cs:current — mana.current is set to health.max * 0.2, and the setter clamps it to the maximum.
     cause:
       "Player's CmdResurrect handler uses maximum Health for both resources. EnergyResource.current caps the result at the resource maximum.",
     observed: build25863605,
@@ -155,6 +153,7 @@ export const gameBugs = {
     ],
     expected:
       "Resource quality and veteran increases affect maximum Rage as they do maximum Mana.",
+    // Source: server-scripts/Player.cs:LevelUpMercenaries; Energy.cs:max — a veteran level adds 0.0025 to multiplierEnergy, which max never reads.
     cause:
       "The game calls Rage Energy internally. Player.LevelUpMercenaries increases multiplierEnergy. Energy.max adds component bonuses without reading that multiplier.",
     observed: { version: "0.9.31.0", build: 24925347 },
@@ -172,6 +171,7 @@ export const gameBugs = {
       "Compare the equipped slots with another copy of each item in Inventory.",
     ],
     expected: "The inventory tooltips say Head and Legs respectively.",
+    // Source: server-scripts/ScriptableItem.cs:ToolTip; UIWardrobe.cs:Update — the tooltip prints the template text of the item, and the wardrobe places a costume by equipmentItem.category.
     cause:
       "The inventory tooltip templates read by ScriptableItem.ToolTip contain the wrong slot label. UIWardrobe.Update uses the actual slots.",
     observed: itemText,
@@ -209,6 +209,7 @@ export const gameBugs = {
       'Select Slam and read the line below its resource cost. The recorded line reads "0.5s cast45s cooldown".',
     ],
     expected: "A visible gap separates cast time from cooldown.",
+    // Source: server-scripts/ScriptableSkill.cs:NormalizeCooldownColumn; GameWikiContent.cs:SkillBody,LayoutTags — the cooldown follows a <pos=50%> tag, and SkillBody replaces the tag with nothing.
     cause:
       "ScriptableSkill.NormalizeCooldownColumn replaces spacing with a positioning tag. GameWikiContent.SkillBody strips that tag without inserting a space.",
     observed: build25548782,
@@ -230,6 +231,7 @@ export const gameBugs = {
       "Close and reopen Inventory and inspect the description again.",
     ],
     expected: 'The description uses the spelling "intricate".',
+    // Source: server-scripts/ScriptableItem.cs:ToolTip,LocalizedToolTipTemplate — the tooltip starts from the text stored for the item.
     cause:
       "The English text supplied to ScriptableItem.ToolTip contains the extra letter.",
     observed: itemText,
@@ -255,6 +257,7 @@ export const gameBugs = {
       "Open the map and read the title beside it.",
     ],
     expected: "The zone has one spelling everywhere.",
+    // Source: server-scripts/UIMap.cs:changeMap; ZoneInfo.cs:zones; ZoneTrigger.cs:OnTriggerEnter2D — the map reads ZoneInfo.zones, and the trigger shows its own nameZone.
     cause:
       "UIMap takes the title from the zone list in ZoneInfo. ZoneTrigger supplies the name for the minimap and the message.",
     observed: { version: "0.10.8.0", build: 27581459 },

@@ -1,8 +1,8 @@
 /**
  * The order in which experienced players take on dungeons and bosses from level
  * 1 to the endgame. The game's data has no such order. It comes from the posts
- * named in the add-next-steps-guide proposal, checked for game 0.10.9.7 on
- * 2026-12-31. Names, pictures, keys and resistances come from the database.
+ * named in the add-next-steps-guide proposal. Names, pictures, keys and
+ * resistances come from the database.
  */
 /** A page of the site, as its route and id, such as `monsters/thalassor`. */
 export type StopRef = `${"zones" | "monsters"}/${string}`;

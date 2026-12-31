@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { DAMAGE_OVER_TIME_SHARES } from "#lib/calculation/attribute-rules.ts";
+import { mitigate } from "#lib/calculation/combat.ts";
 import { query } from "#lib/db.server.ts";
 import { formatNumber } from "#lib/utils/format.ts";
 
@@ -30,6 +31,30 @@ const CHASE_LIMITS = `WITH limits AS (
   FROM monster_creatures WHERE follow_distance > 0
   GROUP BY follow_distance ORDER BY monsters DESC
 )`;
+
+const PLAYER_SLOTS = `SELECT DISTINCT COUNT(*) AS slots FROM equipment_slots
+  WHERE owner_type = 'player' GROUP BY owner_id`;
+
+const MARKET_STOCK = `SELECT DISTINCT
+    CASE stock_seconds_min WHEN 180 THEN 'three' END AS low,
+    CASE stock_seconds_max WHEN 300 THEN 'five' END AS high
+  FROM market_definitions`;
+
+/** The three amounts of discovery XP. The game names the cities in its code. */
+const DISCOVERY_XP = `WITH areas AS (
+    SELECT t.discovery_exp AS xp, CASE
+      WHEN zones.is_dungeon THEN 'dungeon'
+      WHEN t.name IN ('Milldenn', 'Bonebreach', 'Thogh Maldur', 'Alaenanore Village', 'Felarii Village') THEN 'city'
+      ELSE 'other' END AS kind
+    FROM zone_triggers t JOIN zones ON zones.zone_id = t.zone_id
+  )
+  SELECT DISTINCT city.xp AS city, dungeon.xp AS dungeon, other.xp AS other
+  FROM areas city JOIN areas dungeon JOIN areas other
+  WHERE city.kind = 'city' AND dungeon.kind = 'dungeon' AND other.kind = 'other'`;
+
+/** How far a skill reaches. */
+const range = (skill: string) =>
+  `SELECT ${base("cast_range")} AS yards FROM skills WHERE id = '${skill}'`;
 
 const FACTS: TypedFact[] = [
   // Reputation
@@ -134,8 +159,17 @@ const FACTS: TypedFact[] = [
   {
     file: "routes/mechanics/inventory/+page.svelte",
     phrase: "You have $slots equipment slots",
-    sql: `SELECT DISTINCT COUNT(*) AS slots FROM equipment_slots
-          WHERE owner_type = 'player' GROUP BY owner_id`,
+    sql: PLAYER_SLOTS,
+  },
+  {
+    file: "routes/mechanics/inventory/+page.svelte",
+    phrase: "saved choices to all $slots equipment slots",
+    sql: PLAYER_SLOTS,
+  },
+  {
+    file: "routes/mechanics/inventory/StorageOverview.svelte",
+    phrase: "Each character also has $slots equipment slots",
+    sql: PLAYER_SLOTS,
   },
   {
     file: "routes/mechanics/inventory/+page.svelte",
@@ -169,7 +203,44 @@ const FACTS: TypedFact[] = [
     sql: "SELECT level_required AS level FROM items WHERE id = 'scroll_of_resurrection'",
   },
 
+  {
+    file: "routes/items/[id]/+page.svelte",
+    phrase: "traders add one offer every $low to $high minutes",
+    sql: MARKET_STOCK,
+  },
+  {
+    file: "routes/items/[id]/+page.svelte",
+    phrase: "Traders add one offer every $low to $high minutes",
+    sql: MARKET_STOCK,
+  },
+
+  // Areas
+  {
+    file: "routes/mechanics/world/+page.svelte",
+    phrase:
+      "$city XP for a city, $dungeon XP for a dungeon, or $other XP for any other area",
+    sql: DISCOVERY_XP,
+  },
+  {
+    file: "routes/mechanics/experience/+page.svelte",
+    phrase: "Dungeon $dungeon City (",
+    sql: DISCOVERY_XP,
+  },
+  {
+    file: "routes/mechanics/experience/+page.svelte",
+    phrase: "$city All other zones $other",
+    sql: DISCOVERY_XP,
+  },
+
   // Skills
+  {
+    file: "routes/mechanics/world/+page.svelte",
+    phrase: "$classes can cast Bind Affinity",
+    sql: `SELECT group_concat(
+            iif(class.key = json_array_length(player_classes) - 1, 'and ', '')
+              || upper(substr(class.value, 1, 1)) || substr(class.value, 2) || 's', ', ') AS classes
+          FROM skills, json_each(player_classes) class WHERE skills.id = 'bind_affinity'`,
+  },
   {
     file: "routes/mechanics/death/+page.svelte",
     phrase: "For $seconds seconds after respawning",
@@ -330,6 +401,16 @@ const FACTS: TypedFact[] = [
           WHERE is_mercenary = 1`,
   },
   {
+    file: "lib/data/choosing-mercenaries.ts",
+    phrase: "from level $level, removes fire and cold effects",
+    sql: "SELECT level_required AS level FROM skills WHERE id = 'mercenary_purifying_winds'",
+  },
+  {
+    file: "lib/components/MercenaryDetail.svelte",
+    phrase: "At level $level, the Ranger learns Purifying Winds",
+    sql: "SELECT level_required AS level FROM skills WHERE id = 'mercenary_purifying_winds'",
+  },
+  {
     file: "routes/summons/+page.svelte",
     phrase: "+$points Mana Regeneration per rank, up to rank $rank",
     sql: `SELECT json_extract(mana_per_second_bonus, '$.bonus_per_level') AS points,
@@ -347,6 +428,66 @@ const FACTS: TypedFact[] = [
     phrase: "+$percent% Spell Power per rank, up to rank $rank",
     sql: `SELECT ${perRank("magic_damage_percent_bonus")} AS percent, max_level AS rank
           FROM skills WHERE id = 'arcane_familiar_buff'`,
+  },
+
+  // Boss tips
+  {
+    file: "lib/data/boss-tips.ts",
+    phrase: "He summons another every $seconds seconds.",
+    sql: `SELECT ${base("cooldown")} AS seconds FROM skills WHERE id = 'fire_surge'`,
+  },
+  {
+    file: "lib/data/boss-tips.ts",
+    phrase:
+      "Keep everyone but the tank more than $yards yd away. It can kill a Rogue",
+    sql: range("molten_tempest"),
+  },
+  {
+    file: "lib/data/boss-tips.ts",
+    phrase: "stay alive and within $yards yd of the altar",
+    sql: `SELECT radius_event AS yards FROM altars
+          WHERE required_activation_item_id = 'waterstone_of_the_ancients'`,
+  },
+  {
+    file: "lib/data/boss-tips.ts",
+    phrase: "Their aura heals him for $percent% of his Health every second",
+    sql: `SELECT ${base("health_percent_per_second_bonus")} * 100 AS percent
+          FROM skills WHERE id = 'ember_renewal'`,
+  },
+  {
+    file: "lib/data/boss-tips.ts",
+    phrase: "Step behind a pillar or more than $yards yd away",
+    sql: range("searing_mindflame"),
+  },
+  {
+    file: "lib/data/boss-tips.ts",
+    phrase: "back off beyond $yards yd",
+    sql: range("ethereal_circle_of_decay"),
+  },
+  {
+    file: "lib/data/boss-tips.ts",
+    phrase: "It reaches $yards yd. Ranged classes",
+    sql: range("frostcleave_surge"),
+  },
+  {
+    file: "lib/data/boss-tips.ts",
+    phrase: "within $yards yd right after Frostcleave Surge",
+    sql: range("ice_lance"),
+  },
+  {
+    file: "lib/data/boss-tips.ts",
+    phrase: "because it reaches $yards yd",
+    sql: range("prismatic_annihilation"),
+  },
+  {
+    // Source: server-scripts/Monster.cs:OnDeath — respawnTimeEnd is deathTimeEnd plus respawnTime, so the corpse time counts too.
+    file: "lib/data/boss-tips.ts",
+    phrase:
+      "the Drakelings you cleared come back $minutes minutes $seconds seconds after they die",
+    sql: `SELECT DISTINCT CAST(death_time + respawn_time AS INTEGER) / 60 AS minutes,
+            CAST(death_time + respawn_time AS INTEGER) % 60 AS seconds
+          FROM monster_creatures
+          WHERE monster_id = 'drakeling' AND zone_id = 'temple_of_valaark'`,
   },
 ];
 
@@ -371,6 +512,17 @@ test.each(FACTS)("$file: $phrase", ({ file, phrase, sql }) => {
     return typeof value === "number" ? formatNumber(value) : value;
   });
   expect(words(file)).toContain(expected);
+});
+
+test("the tip for Avatar of War states what his defenses remove", () => {
+  const [war] = query<{ defense: number; resist: number }>(
+    `SELECT defense, max(magic_resist, poison_resist, fire_resist, cold_resist, disease_resist) AS resist
+     FROM monster_creatures WHERE monster_id = 'avatar_of_war'`,
+  );
+  const percent = (stat: number) => Math.round(mitigate(1, stat).share * 100);
+  expect(words("lib/data/boss-tips.ts")).toContain(
+    `His Armor Class removes about ${percent(war.defense)}% of physical damage, but his resistances at most ${percent(war.resist)}% of spell damage.`,
+  );
 });
 
 describe("damage over time per point of Intelligence", () => {

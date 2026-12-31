@@ -17,8 +17,8 @@ export interface BossTip {
   readonly sources: readonly TipSource[];
 }
 
-/** The game version for which the posts were last read. A test fails after an update until someone checks them. */
-export const TIPS_READ_FOR = "0.10.9.7";
+/** The day up to which the posts were read. Boss pages show it, so change it only after reading them. */
+export const TIPS_READ_UNTIL = "2026-12-31";
 
 const HELP = "1328122588005662801";
 const TAVERN = "901387548516044801";
@@ -377,7 +377,7 @@ export const BOSS_TIPS: Readonly<Record<string, readonly BossTip[]>> = {
     },
     {
       skillId: null,
-      text: "In a long fight, the Drakelings you cleared come back after 22.5 minutes. Keep someone free to deal with them, because they can cost you your tank.",
+      text: "In a long fight, the Drakelings you cleared come back 24 minutes 30 seconds after they die. Keep someone free to deal with them, because they can cost you your tank.",
       sources: [
         discord("2026-09-11", TAVERN, "1547984943064424521"),
         discord("2026-09-29", TAVERN, "1554593566507008103"),

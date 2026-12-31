@@ -7,7 +7,7 @@
   import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import EntityIcon from "#lib/components/EntityIcon.svelte";
   import { DISCORD_URL } from "#lib/constants/links.ts";
-  import { TIPS_READ_FOR, type BossTip } from "#lib/data/boss-tips.ts";
+  import { TIPS_READ_UNTIL, type BossTip } from "#lib/data/boss-tips.ts";
 
   interface Props {
     id: string;
@@ -27,6 +27,10 @@
     year: "numeric",
     timeZone: "UTC",
   });
+  const readUntil = new Intl.DateTimeFormat("en-GB", {
+    dateStyle: "long",
+    timeZone: "UTC",
+  }).format(new Date(TIPS_READ_UNTIL));
   // The tips decide the order, the most important ability first.
   const groups = $derived(
     [...Map.groupBy(tips, (tip) => tip.skillId)].map(([id, entries]) => ({
@@ -108,8 +112,8 @@
       {/each}
     </div>
     <p class="border-t p-4 text-sm text-pretty text-muted-foreground">
-      Advice from players, last checked for game version {TIPS_READ_FOR}. Your
-      class and gear can change what works.
+      Advice from players, based on their posts up to {readUntil}. Your class
+      and gear can change what works.
       <a href={DISCORD_URL} class="reference-link">
         Ask or add a tip on Discord
       </a>.

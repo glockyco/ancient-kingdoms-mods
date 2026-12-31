@@ -3,6 +3,11 @@
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import Seo from "#lib/components/Seo.svelte";
   import { gameBugs, type GameBug } from "#lib/data/game-bugs.ts";
+  const EVIDENCE: Record<GameBug["review"]["evidence"], string> = {
+    source: "Game code",
+    export: "Game data",
+    "source and export": "Game code and data",
+  };
   const entries: [string, GameBug][] = Object.entries(gameBugs);
 </script>
 
@@ -45,7 +50,7 @@
       {#if bug.review.status === "unresolved"}
         <p class="mt-2 text-sm font-medium">
           Last seen in {(bug.reproducedAgain ?? bug.observed).version}.
-          Unconfirmed in {bug.review.version}.
+          Unconfirmed in later versions.
         </p>
       {/if}
       <p class="mt-1 max-w-prose leading-relaxed">{bug.summary}</p>
@@ -86,19 +91,15 @@
               </dt>
               <dd>
                 {bug.reproducedAgain.version} (Steam {bug.reproducedAgain
-                  .build})
+                  .build}){#if bug.reproducedAgain.method}, {bug.reproducedAgain
+                    .method}{/if}
               </dd>
             {/if}
-            <dt class="font-medium text-muted-foreground">Reviewed on</dt>
+            <dt class="font-medium text-muted-foreground">Also Checked In</dt>
             <dd>
-              {bug.review.version} (Steam {bug.review.build}) · {bug.review
-                .evidence === "source"
-                ? "Code checks"
-                : bug.review.evidence === "export"
-                  ? "Data checks"
-                  : "Game code and data"}{bug.review.status === "supported"
-                ? " support the finding."
-                : " inconclusive."}
+              {EVIDENCE[bug.review.evidence]}{bug.review.status === "unresolved"
+                ? ", without a clear result"
+                : ""}
             </dd>
           </dl>
           <h3 class="border-t pt-4 font-semibold">How to Reproduce</h3>
