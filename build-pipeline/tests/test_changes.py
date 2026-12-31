@@ -87,3 +87,21 @@ def test_an_acceptance_holds_only_for_the_same_warnings(
     (data / "new.db").unlink()
     _database(data / "new.db", OLD[:2], ["a"])
     assert changes.run(config, None, check=True) == 1
+
+
+def test_lost_rows_without_a_name_are_a_warning(tmp_path: Path) -> None:
+    def sources(name: str, count: int) -> Path:
+        path = tmp_path / name
+        with sqlite3.connect(path) as conn:
+            conn.execute(
+                "CREATE TABLE sources (item TEXT, npc TEXT, PRIMARY KEY (item, npc))"
+            )
+            conn.executemany(
+                "INSERT INTO sources VALUES ('a', ?)", [(str(i),) for i in range(count)]
+            )
+        conn.close()
+        return path
+
+    old = sources("old.db", 5)
+    assert compare(old, sources("fewer.db", 4)) == ["sources: 4 rows, before 5"]
+    assert compare(old, sources("more.db", 6)) == []
