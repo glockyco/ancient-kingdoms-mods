@@ -1,5 +1,6 @@
 # Local configuration
 Local.props
+Local.copy.props
 config.toml
 
 # Working files: research, captures, scratch and save copies. CONTRIBUTING.md
