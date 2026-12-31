@@ -21,7 +21,8 @@
             "Shows a Paladin mercenary's emergency heal under its own name in Fights.",
             "Fixes damage icons missing in the Skills window after you re-enter a world.",
             "Fixes the damage of skills that fire several projectiles in the Bestiary.",
-            "Shows when an update is downloading after you click Install."
+            "Shows when an update is downloading, and lets you try again if it fails.",
+            "Tells you when your settings were reset because the file was damaged."
           ]
         },
         {
