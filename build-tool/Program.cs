@@ -16,7 +16,8 @@ public static class Program
     public static int Main(string[] args)
     {
         var rootDir = FindRepoRoot();
-        var propsPath = Path.Combine(rootDir, "Local.props");
+        // Another settings file selects another copy of the game for this one call.
+        var propsPath = Path.Combine(rootDir, Environment.GetEnvironmentVariable("LOCAL_PROPS") ?? "Local.props");
         var propsExists = File.Exists(propsPath);
         if (!propsExists && RequiresLocalProps(args))
             return MissingLocalProps(args, propsPath);
@@ -151,7 +152,7 @@ public static class Program
 
     private static int MissingLocalProps(string[] args, string propsPath)
     {
-        const string message = "Local.props not found. Run `dotnet run --project build-tool setup` first.";
+        var message = $"{propsPath} not found. Run `dotnet run --project build-tool setup` first.";
         if (HasFlag(args, "--json"))
         {
             Console.Error.WriteLine(OutputEnvelope.Failure(

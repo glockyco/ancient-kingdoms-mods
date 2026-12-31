@@ -52,37 +52,15 @@ public class PlatformEnvironmentTests
     }
 
     [Fact]
-    public void Wine_PassesTheReplPortThrough()
+    public void Wine_StartsAPrivateCopyInItsOwnBottleAndOnItsOwnPort()
     {
-        var previous = System.Environment.GetEnvironmentVariable("HOTREPL_PORT");
-        System.Environment.SetEnvironmentVariable("HOTREPL_PORT", "18591");
-        try
-        {
-            var request = WineEnvironment.BuildLaunchRequest(MacConfig(), gameArgs: new string[0]);
+        var copy = MacConfig() with { WinePrefix = "/repo/.local/bottles/ak-private", HotReplEndpoint = "ws://127.0.0.1:18611" };
 
-            Assert.Equal("18591", request.Environment!["HOTREPL_PORT"]);
-        }
-        finally
-        {
-            System.Environment.SetEnvironmentVariable("HOTREPL_PORT", previous);
-        }
-    }
+        var request = WineEnvironment.BuildLaunchRequest(copy, gameArgs: new string[0]);
 
-    [Fact]
-    public void Wine_OmitsTheReplPortWhenUnset()
-    {
-        var previous = System.Environment.GetEnvironmentVariable("HOTREPL_PORT");
-        System.Environment.SetEnvironmentVariable("HOTREPL_PORT", null);
-        try
-        {
-            var request = WineEnvironment.BuildLaunchRequest(MacConfig(), gameArgs: new string[0]);
-
-            Assert.False(request.Environment!.ContainsKey("HOTREPL_PORT"));
-        }
-        finally
-        {
-            System.Environment.SetEnvironmentVariable("HOTREPL_PORT", previous);
-        }
+        Assert.Equal("ak-private", request.Environment!["CX_BOTTLE"]);
+        Assert.Equal("/repo/.local/bottles", request.Environment!["CX_BOTTLE_PATH"]);
+        Assert.Equal("18611", request.Environment!["HOTREPL_PORT"]);
     }
 
     [Fact]

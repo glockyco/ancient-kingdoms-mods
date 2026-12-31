@@ -73,6 +73,21 @@ pnpm -C website exec cf auth login --scopes account:read user:read zone:read wor
 
 Without `--scopes`, the login asks for every permission the CLI knows, including creating API tokens. The listed scopes cover a production deploy with its assets and custom domain. The redirect Worker still uses Wrangler and its separate login.
 
+### Run the game in a private copy
+
+Exports and mod tests run in a copy of the game with a CrossOver bottle of its own, so they never touch your installation, your saves or your Steam session. The copy has no network and starts without a save. Mod tests play in its scratch database. An export needs a character in the save itself, so create one in the scratch database as the [HotRepl skill](.agents/skills/hotrepl-runtime-inspection/SKILL.md) describes and copy `verification-scratch/game.dat` one folder up, once.
+
+```sh
+./scripts/update-game-copy.sh                            # creates the copy, or brings it to the installed version
+export LOCAL_PROPS=Local.copy.props HOTREPL_URL=ws://127.0.0.1:18611
+dotnet run --project build-tool deploy-host              # once, and after a change to HotRepl
+dotnet run --project build-tool build
+dotnet run --project build-tool deploy
+dotnet run --project build-tool export                   # or launch --wait, then pnpm smoke:mod --character <name>
+```
+
+`LOCAL_PROPS` names the settings file that `build-tool` reads, and `HOTREPL_URL` the running game that `hotrepl` and `smoke:mod` talk to. Without them, every command works on the installed game. The game's first start after an update takes a few minutes longer, because MelonLoader generates its assemblies again.
+
 ### Inspect the running game
 
 ```sh

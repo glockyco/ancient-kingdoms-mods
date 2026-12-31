@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using BuildTool.Abstractions;
 using BuildTool.Configuration;
@@ -8,8 +9,6 @@ namespace BuildTool.Game;
 
 public static class WineEnvironment
 {
-    private const string ReplPortVariable = LocalConfigLoader.HotReplPortVariable;
-
     public static ProcessRequest BuildLaunchRequest(LocalConfig config, IReadOnlyList<string> gameArgs, bool sound = false)
     {
         var bottleName = Path.GetFileName(config.WinePrefix);
@@ -22,15 +21,13 @@ public static class WineEnvironment
         var env = new Dictionary<string, string?>
         {
             ["CX_BOTTLE"] = bottleName,
+            // A private copy keeps its bottle outside CrossOver's own folder.
+            ["CX_BOTTLE_PATH"] = Path.GetDirectoryName(config.WinePrefix),
             ["WINEPREFIX"] = config.WinePrefix,
             ["DOTNET_ROOT"] = @"C:\Program Files\dotnet",
+            // The host in the game listens on this port, and build-tool's client connects to it.
+            [LocalConfigLoader.HotReplPortVariable] = new Uri(config.HotReplEndpoint).Port.ToString(CultureInfo.InvariantCulture),
         };
-
-        // The runtime host reads its listen port from the environment, and build-tool's client
-        // follows the same variable (LocalConfigLoader.ResolveHotReplEndpoint).
-        var replPort = Environment.GetEnvironmentVariable(ReplPortVariable);
-        if (!string.IsNullOrWhiteSpace(replPort))
-            env[ReplPortVariable] = replPort;
 
         return new ProcessRequest(
             Program: config.WinePath,
