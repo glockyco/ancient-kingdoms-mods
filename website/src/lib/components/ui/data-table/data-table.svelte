@@ -722,12 +722,12 @@
     </div>
   {/if}
 
-  <!-- The toolbar appears at hydration so the page does not shift; it stays inert until every row is present. -->
-  {#if isHydrated && loadState !== "failed" && (renderToolbar || showSearch || showColumnToggle)}
+  <!-- Prerendered, so that the rows below keep their place when the page starts. It stays inert until every row is present. -->
+  {#if loadState !== "failed" && (renderToolbar || showSearch || showColumnToggle)}
     <div
-      class="flex flex-wrap items-stretch gap-2 pb-4"
-      inert={!complete}
-      aria-busy={!complete}
+      class="js-only flex flex-wrap items-stretch gap-2 pb-4"
+      inert={!ready}
+      aria-busy={!ready}
     >
       {#if showSearch}
         <Input
@@ -965,9 +965,10 @@
     </Table.Root>
   </div>
 
-  {#if showPagination && (crawlable ? crawlable.total > pageSize : isHydrated && (!complete || data.length > pageSize))}
-    <!-- Keep the controls' existing 16px gap and 36px height. -->
-    <div class="h-13 pt-4">
+  {#if showPagination && (crawlable?.total ?? data.length) > pageSize}
+    <!-- Keep the controls' existing 16px gap and 36px height, also before they
+         appear. Only the pages of a crawlable list work without JavaScript. -->
+    <div class="h-13 pt-4" class:js-only={!crawlable}>
       {#if (ready || (crawlable && defaultPagination)) && pageCount > 1}
         <Pagination.Root
           count={paginationCount}

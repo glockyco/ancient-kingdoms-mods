@@ -126,7 +126,7 @@ describe("judged relevance", () => {
     [
       "development",
       DEVELOPMENT_CASES,
-      ["category", "concept", "page", "role", "subzone", "synonym"],
+      ["category", "concept", "page", "role", "split", "subzone", "synonym"],
     ],
     ["heldOut", HELD_OUT_CASES, ["concept", "list", "page", "subzone"]],
   ] as const)(
@@ -516,6 +516,8 @@ describe("indexed content", () => {
              THEN 'armor_set_bonus' ELSE item_type END = ?`,
           value,
         ),
+      "item-quality": (value) =>
+        countRows("SELECT count(*) FROM items WHERE quality = ?", value),
       "npc-role": (value) =>
         countRows(
           "SELECT count(*) FROM npcs WHERE json_extract(roles, '$.' || ?) = 1",

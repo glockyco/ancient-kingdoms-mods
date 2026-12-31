@@ -5,12 +5,14 @@
  * `aliases` are extra words that should find the list.
  */
 import { SEASONS, type Season } from "#lib/data/seasonal-events.ts";
+import { QUALITY_NAMES } from "#lib/constants/quality.ts";
 import { ROLE_CONFIG } from "#lib/utils/roles.ts";
 import type { NpcRoles } from "#lib/types/npcs.ts";
 
 export type ListFilter =
   | { readonly kind: "item-slot"; readonly value: string }
   | { readonly kind: "item-type"; readonly value: string }
+  | { readonly kind: "item-quality"; readonly value: string }
   | { readonly kind: "npc-role"; readonly value: string }
   | { readonly kind: "monster-class"; readonly value: string }
   | {
@@ -39,6 +41,12 @@ const TABLES: Record<
     page: "/items",
     urlKey: "items",
     column: "item_type",
+    label: "Item List",
+  },
+  "item-quality": {
+    page: "/items",
+    urlKey: "items",
+    column: "quality",
     label: "Item List",
   },
   "npc-role": {
@@ -159,6 +167,10 @@ export const FILTERED_LISTS: readonly FilteredList[] = [
   itemType("structure", "Furniture", "structures"),
   itemType("travel", "Travel Items"),
   itemType("treasure_map", "Treasure Maps"),
+  ...QUALITY_NAMES.map((name, quality): FilteredList => ({
+    name: `${name} Items`,
+    filter: { kind: "item-quality", value: String(quality) },
+  })),
   ...ROLE_CONFIG.map(({ key, label, pluralLabel }): FilteredList => ({
     name: pluralLabel,
     filter: { kind: "npc-role", value: key },
