@@ -1,6 +1,6 @@
 # Ancient Kingdoms Compendium
 
-Follow [CONTRIBUTING.md](CONTRIBUTING.md) for workflow and [ARCHITECTURE.md](ARCHITECTURE.md) for ownership. Check the relevant [active plan](openspec/changes/) before editing.
+Follow [CONTRIBUTING.md](CONTRIBUTING.md) for workflow and [ARCHITECTURE.md](ARCHITECTURE.md) for ownership. [ROADMAP.md](ROADMAP.md) lists the open work, in order.
 
 ## Write for players
 

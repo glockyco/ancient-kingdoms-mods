@@ -1,4 +1,7 @@
 <script module lang="ts">
+  // Pages link to the map instead of embedding it, because an embedded map would
+  // load the database, sql.js and deck.gl on every page. Use a picture cut from
+  // the tiles at build time where a page needs to show a place.
   import type { MapLinkType } from "#lib/map/entity-link.ts";
 
   /** Where a compact link goes, and the name that tells it apart from its siblings. */

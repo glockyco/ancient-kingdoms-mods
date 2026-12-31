@@ -17,7 +17,7 @@ Each fact is written in one document, and other documents link to it. `pnpm chec
 | What a mod does, its controls, settings, limits, and requirements | `mods/<Mod>/README.md`, plus one line in `mods/README.md` |
 | A step-by-step procedure for recurring work | A skill under `.agents/skills/` |
 | Behaviour that must keep working | A test |
-| The plan for larger work and its decisions | A change under `openspec/changes/` |
+| Work that is still open, its reason and what done looks like | `ROADMAP.md` |
 | Why code is written the way it is | A comment beside the code |
 | Why a change was made | The commit message |
 | A redaction rule and its reason | `redactions.toml` |
@@ -47,6 +47,6 @@ Run `pnpm check:docs`. It reports links, anchors, repository paths, `build-tool`
 
 ## Planning and acceptance
 
-For planned behavior, check active changes and relevant archived decisions first. Extend an existing owner when scope matches. Put cross-change ordering in a planning change and keep each acceptance check with its implementation owner. Moving a task to another change doesn't complete it. Before you tick or drop an old task, look at what was actually checked.
+`ROADMAP.md` lists the open work in order. An entry says in plain words why the work matters and what done looks like. Leave out task numbers, history and dates of past work. Before you remove an entry, look at what was actually checked.
 
-Record why a constraint exists. Describe a check that anyone can repeat and the result to expect, without naming an assistant, a tool's interface or a line number. Keep the rules on scratch data, redactions, sources and who may release. Check a changed plan with `openspec validate <change> --strict`.
+Record why a constraint exists. Describe a check that anyone can repeat and the result to expect, without naming an assistant, a tool's interface or a line number. Keep the rules on scratch data, redactions, sources and who may release.

@@ -3,6 +3,9 @@ import type { ViewportMarker } from "./viewport-markers";
 import { resolveMarker, markerRegistry } from "./marker-registry";
 
 const hitRadius = 22;
+// Badges keep this size and their true position at every zoom, also where they
+// overlap, because players read the map by the color and symbol of each badge.
+// Count badges for dense groups were tried and hid both.
 export function badgeSize(size: number) {
   return Math.max(26, size);
 }

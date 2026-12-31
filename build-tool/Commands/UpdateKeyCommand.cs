@@ -10,6 +10,12 @@ using Spectre.Console.Cli;
 
 namespace BuildTool.Commands;
 
+/// <summary>
+/// Creates the key pair for the signed mod list. An installed Pocket Compendium accepts only a list signed
+/// with the key it was built with, so a new key ends automatic updates for every player who has not yet
+/// installed a release that carries it. Build that release from a tag with the new key, and publish it in
+/// a list signed with the old key before release-key.txt changes on main.
+/// </summary>
 public sealed class UpdateKeyCommand : AsyncCommand<UpdateKeyCommand.Settings>
 {
     private readonly string _publicKeyPath;

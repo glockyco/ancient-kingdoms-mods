@@ -1,8 +1,10 @@
 /**
  * The order in which experienced players take on dungeons and bosses from level
- * 1 to the endgame. The game's data has no such order. It comes from the posts
- * named in the add-next-steps-guide proposal. Names, pictures, keys and
- * resistances come from the database.
+ * 1 to the endgame. The game's data has no such order. It comes from Discord
+ * posts of 2026, mainly by Dune (April to July), Faith (May and June), Axel
+ * (August and October) and the developer MarcTRS (1 September). A step names a
+ * level range only where at least two experienced players do. Names, pictures,
+ * keys and resistances come from the database.
  */
 /** A page of the site, as its route and id, such as `monsters/thalassor`. */
 export type StopRef = `${"zones" | "monsters"}/${string}`;

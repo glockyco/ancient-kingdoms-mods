@@ -1057,6 +1057,8 @@
           parent: container,
           views: new deckModules.OrthographicView({}),
           initialViewState,
+          // With inertia, a short swipe on a phone carried the map far past the
+          // place the reader wanted to see.
           controller: { inertia: false, keyboard: false },
           layers,
           getCursor: ({ isHovering }: { isHovering: boolean }) =>

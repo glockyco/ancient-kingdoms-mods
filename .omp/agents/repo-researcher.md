@@ -54,4 +54,4 @@ Read only. Edit no file except your own report and its folder's `README.md`. Run
 linter or formatter. Do not commit.
 
 Prefer the repository's own record over reconstruction: commit bodies here carry causal explanations,
-and `openspec/` holds decisions with their reasons. Reproduced game defects live in `website/src/lib/data/game-bugs.ts`.
+and comments beside the code hold the reasons. `ROADMAP.md` lists the open work. Reproduced game defects live in `website/src/lib/data/game-bugs.ts`.
