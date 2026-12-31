@@ -23,7 +23,7 @@ import {
 } from "#lib/calculation/attribute-rules.ts";
 
 // Source: server-scripts/Combat.cs:damage,magicDamage; Strength.cs:GetDamageBonus; Intelligence.cs:GetMagicDamageBonus — percentage damage applies to the full flat stat; only the Intelligence addition and percentage addition round, not the flat-stat sum.
-// Source: website/data/compendium.db classes.base_damage_value,base_damage_per_level,base_magic_damage_value,base_magic_damage_per_level: all player classes have zero base Attack Power and Spell Power.
+// Source: server-scripts/Combat.cs:baseDamage,baseMagicDamage — a level value added to both. The game prefabs of all nine player classes set it to zero, read on 0.10.9.7.
 // Source: exported-data/skills.json tooltip_template for Razor of Wrath and Arcane Edge; server-scripts/Combat.cs:damage,magicDamage: their percentage bonuses scale with current Rage and Mana respectively.
 export function characterDamage(flat: number, bonus: number) {
   return Math.max(0, flat + iround(multiplyF32(flat, bonus)));

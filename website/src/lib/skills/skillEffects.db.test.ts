@@ -85,6 +85,13 @@ describe("skill effect summaries", () => {
     expect(summary("bulwark_chant").match(/per CHA/g)).toHaveLength(1);
   });
 
+  test("state Sacred Oath's duration on Hallowed Edge, which gives it", () => {
+    const [oath] = query<{ duration: number }>(
+      "SELECT duration_base AS duration FROM skills WHERE id = 'sacred_oath'",
+    );
+    expect(summary("hallowed_edge")).toContain(`within ${oath.duration}s`);
+  });
+
   test("name the players a mercenary's area heal reaches", () => {
     expect(summary("light_of_the_heavens")).toContain("heals you, your party");
   });

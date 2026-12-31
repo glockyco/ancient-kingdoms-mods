@@ -24,7 +24,7 @@ CREATE TABLE stats (
 );
 
 CREATE TABLE stat_fields (
-    source TEXT NOT NULL CHECK (source IN ('item', 'skill', 'class', 'pet')),
+    source TEXT NOT NULL CHECK (source IN ('item', 'skill', 'pet')),
     field TEXT NOT NULL,
     stat_id TEXT NOT NULL REFERENCES stats(id),
     modifier TEXT NOT NULL CHECK (
@@ -84,10 +84,7 @@ CREATE TABLE zones (
     name TEXT NOT NULL,
     is_dungeon BOOLEAN DEFAULT 0,
     weather_type TEXT DEFAULT 'None',
-    weather_probability REAL DEFAULT 0.0,
     description TEXT DEFAULT '',
-    min_zoom_map REAL DEFAULT 80.0,
-    max_zoom_map REAL DEFAULT 80.0,
     level_min INTEGER,                 -- Min monster level (denormalized, NULL if no monsters)
     level_max INTEGER,                 -- Max monster level (denormalized, NULL if no monsters)
     level_median INTEGER,              -- Median monster level (denormalized, NULL if no monsters)
@@ -145,39 +142,8 @@ CREATE TABLE classes (
     primary_role TEXT NOT NULL,
     secondary_role TEXT,
     difficulty INTEGER NOT NULL,
-    resource_type TEXT NOT NULL,
-    compatible_races TEXT NOT NULL,      -- JSON array: ["human", "elf", "dwarf"]
-
-    -- Combat stats (LinearInt: actual = base + per_level * (level - 1))
-    -- From classes_combat.json (exported from player prefabs at runtime)
-    base_health_value INTEGER DEFAULT 0,
-    base_health_per_level INTEGER DEFAULT 0,
-    base_mana_value INTEGER DEFAULT 0,
-    base_mana_per_level INTEGER DEFAULT 0,
-    base_energy_value INTEGER DEFAULT 0,
-    base_energy_per_level INTEGER DEFAULT 0,
-    base_damage_value INTEGER DEFAULT 0,
-    base_damage_per_level INTEGER DEFAULT 0,
-    base_magic_damage_value INTEGER DEFAULT 0,
-    base_magic_damage_per_level INTEGER DEFAULT 0,
-    base_defense_value INTEGER DEFAULT 0,
-    base_defense_per_level INTEGER DEFAULT 0,
-    base_magic_resist_value INTEGER DEFAULT 0,
-    base_magic_resist_per_level INTEGER DEFAULT 0,
-    base_poison_resist_value INTEGER DEFAULT 0,
-    base_poison_resist_per_level INTEGER DEFAULT 0,
-    base_fire_resist_value INTEGER DEFAULT 0,
-    base_fire_resist_per_level INTEGER DEFAULT 0,
-    base_cold_resist_value INTEGER DEFAULT 0,
-    base_cold_resist_per_level INTEGER DEFAULT 0,
-    base_disease_resist_value INTEGER DEFAULT 0,
-    base_disease_resist_per_level INTEGER DEFAULT 0,
-    base_block_chance_value REAL DEFAULT 0,
-    base_block_chance_per_level REAL DEFAULT 0,
-    base_accuracy_value REAL DEFAULT 0,
-    base_accuracy_per_level REAL DEFAULT 0,
-    base_critical_chance_value REAL DEFAULT 0,
-    base_critical_chance_per_level REAL DEFAULT 0
+    resource_type TEXT NOT NULL,         -- From classes_combat.json
+    compatible_races TEXT NOT NULL       -- JSON array: ["human", "elf", "dwarf"]
 );
 
 -- =============================================================================
@@ -242,12 +208,6 @@ CREATE TABLE class_level_progression (
     PRIMARY KEY (class_id, level)
 );
 
-CREATE TABLE level_budgets (
-    level INTEGER PRIMARY KEY CHECK (level >= 1),
-    normal_skill_points INTEGER NOT NULL CHECK (normal_skill_points >= 0),
-    attribute_points INTEGER NOT NULL CHECK (attribute_points >= 0)
-);
-
 -- =============================================================================
 -- LUCK TOKENS
 -- =============================================================================
@@ -310,6 +270,42 @@ CREATE INDEX idx_altars_zone_id ON altars(zone_id);
 CREATE INDEX idx_altars_sub_zone ON altars(sub_zone_id);
 CREATE INDEX idx_altars_type ON altars(type);
 CREATE INDEX idx_altars_min_level ON altars(min_level_required);
+
+-- =============================================================================
+-- TRIAL OF THE ANCIENTS (the main quest's timed fight)
+-- =============================================================================
+
+-- Kept apart from altars, because its monsters drop nothing.
+-- Source: server-scripts/TrialAncientsEvent.cs:SummonMonsters — empties the drops and the gold of each monster.
+CREATE TABLE ancients_trial (
+    id TEXT PRIMARY KEY CHECK (id = 'trial_of_the_ancients'),
+    zone_id TEXT NOT NULL REFERENCES zones(id),
+    start_delay_seconds INTEGER NOT NULL CHECK (start_delay_seconds > 0),
+    -- Replaces monster_variants.health_multiplier for these monsters.
+    health_multiplier REAL NOT NULL CHECK (health_multiplier > 0)
+);
+
+-- wave_number starts at 0. Each time the wave's time runs out, the next wave starts if no
+-- monster is alive. Otherwise the same wave spawns again.
+CREATE TABLE ancients_trial_waves (
+    trial_id TEXT NOT NULL REFERENCES ancients_trial(id),
+    wave_number INTEGER NOT NULL CHECK (wave_number >= 0),
+    seconds_to_complete INTEGER NOT NULL CHECK (seconds_to_complete > 0),
+    PRIMARY KEY (trial_id, wave_number)
+);
+
+-- One row for each monster of a wave.
+CREATE TABLE ancients_trial_monsters (
+    trial_id TEXT NOT NULL REFERENCES ancients_trial(id),
+    wave_number INTEGER NOT NULL CHECK (wave_number >= 0),
+    ordinal INTEGER NOT NULL CHECK (ordinal >= 0),
+    monster_id TEXT NOT NULL REFERENCES monsters(id),
+    variant_id TEXT NOT NULL REFERENCES monster_variants(id),
+    level INTEGER NOT NULL CHECK (level > 0),
+    PRIMARY KEY (trial_id, wave_number, ordinal)
+);
+
+CREATE INDEX idx_ancients_trial_monsters_monster ON ancients_trial_monsters(monster_id);
 
 -- =============================================================================
 -- HOUSES (purchase locations)
@@ -585,7 +581,6 @@ CREATE TABLE monsters (
     level_max INTEGER,              -- From monster_ranges (denormalized)
     type_name TEXT,                 -- Humanoid, Beast, Undead, Elemental, etc.
     class_name TEXT,                -- specific class within type
-    zone_bestiary TEXT DEFAULT '',  -- manually set zone name for bestiary display
     boss_fatecharm_id TEXT REFERENCES items(id),
 
     -- Classification flags
@@ -734,7 +729,6 @@ CREATE TABLE monster_spawns (
     position_z REAL,
     level INTEGER,
     base_exp INTEGER,               -- Base EXP reward (before level scaling)
-    move_probability REAL DEFAULT 0.0,
     move_distance REAL DEFAULT 0.0,
     is_patrolling BOOLEAN DEFAULT 0,
     patrol_waypoints TEXT           -- JSON array
@@ -1040,7 +1034,6 @@ CREATE TABLE npcs (
     respawn_dungeon_id INTEGER DEFAULT 0,
     gold_required_respawn_dungeon INTEGER DEFAULT 0,
     respawn_probability REAL DEFAULT 1.0,
-    can_hide_after_spawn BOOLEAN DEFAULT 0,
     respawn_time REAL DEFAULT 600.0,
 
     -- Combat/loot
@@ -1099,7 +1092,6 @@ CREATE TABLE npc_spawns (
     origin_follow_position_y REAL DEFAULT 0.0,
     origin_follow_position_z REAL DEFAULT 0.0,
     follow_distance REAL DEFAULT 30.0,
-    move_probability REAL DEFAULT 0.0,
     move_distance REAL DEFAULT 0.0,
     patrol_waypoints TEXT,          -- JSON array
     role_bitmask INTEGER DEFAULT 0, -- Denormalized from npcs.roles for GPU filtering
@@ -1108,8 +1100,7 @@ CREATE TABLE npc_spawns (
     teleport_destination_x REAL,
     teleport_destination_y REAL,
     teleport_destination_z REAL,
-    teleport_price INTEGER DEFAULT 0,
-    teleport_message TEXT
+    teleport_price INTEGER DEFAULT 0
 );
 
 CREATE INDEX idx_npc_spawns_npc ON npc_spawns(npc_id);
@@ -1274,7 +1265,7 @@ CREATE TABLE quests (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
     quest_type TEXT NOT NULL,       -- kill, gather, gather_inventory, location, equip_item, alchemy
-    display_type TEXT,              -- Denormalized: Kill, Gather, Deliver, Have, Find, Discover, Equip, Brew
+    display_type TEXT,              -- Denormalized: Kill, Gather, Deliver, Have, Talk, Find, Discover, Equip, Brew
     level_required INTEGER DEFAULT 0,
     level_recommended INTEGER DEFAULT 0,
     -- Total veteran points before the Adventurer offers this quest; 0 means no gate.
@@ -1339,8 +1330,6 @@ CREATE TABLE skills (
 
     -- Flags
     learn_default BOOLEAN DEFAULT 0,
-    show_cast_bar BOOLEAN DEFAULT 0,
-    cancel_cast_if_target_died BOOLEAN DEFAULT 1,
     allow_dungeon BOOLEAN DEFAULT 1,
     is_spell BOOLEAN DEFAULT 0,
     is_veteran BOOLEAN DEFAULT 0,
@@ -1372,6 +1361,8 @@ CREATE TABLE skills (
     area_objects_to_spawn INTEGER DEFAULT 0,
     -- ChanneledTargetDamageSkill damage pulses; 0 for a skill that is not channeled.
     channel_pulses INTEGER NOT NULL DEFAULT 0,
+    -- FrontalProjectilesSkill projectiles in one cast; 0 for any other skill.
+    number_projectiles INTEGER NOT NULL DEFAULT 0,
 
     -- Damage/Healing (stored as JSON for SkillBonusValue)
     damage TEXT,                    -- JSON: {"base_value": X, "bonus_per_level": Y}
@@ -1396,6 +1387,10 @@ CREATE TABLE skills (
     also_buff_active_pet BOOLEAN NOT NULL DEFAULT 0,
     -- TargetBuffSkill: a stance that lasts until it is used again or the player logs out.
     is_toggle_stance BOOLEAN NOT NULL DEFAULT 0,
+    -- TargetBuffSkill: moves the caster's living mercenaries to the caster and applies no buff.
+    is_call_heroes BOOLEAN NOT NULL DEFAULT 0,
+    -- TargetBuffSkill: asks the target to confirm a new bind point and applies no buff.
+    is_bind_spell BOOLEAN NOT NULL DEFAULT 0,
 
     -- Necromancer skill classes. health_cost_percent is the share of maximum Health
     -- that Blood Pact or Death Bloom spends (Death Bloom authors a flat value).
@@ -1461,7 +1456,6 @@ CREATE TABLE skills (
     is_dispel BOOLEAN DEFAULT 0,
     is_mana_shield BOOLEAN DEFAULT 0,
     is_blindness BOOLEAN DEFAULT 0,
-    is_avatar_war BOOLEAN DEFAULT 0,
     is_only_for_magic_classes BOOLEAN DEFAULT 0,
     is_permanent BOOLEAN DEFAULT 0,
     prob_ignore_cleanse REAL DEFAULT 0.0,
@@ -1537,6 +1531,9 @@ CREATE TABLE skills (
 
     -- Special flags
     is_enrage BOOLEAN DEFAULT 0,
+    -- PassiveSkill: a player's Attack Power bonus shrinks with the share of Rage left, and the
+    -- Spell Power bonus with the share of Mana left.
+    is_resource_depending BOOLEAN NOT NULL DEFAULT 0,
     is_familiar BOOLEAN DEFAULT 0,
 
     -- SummonSkillMonsters fields (skill_type = "summon_monsters", boss add-summoning)
@@ -1587,6 +1584,8 @@ CREATE TABLE portals (
     level_required INTEGER DEFAULT 0,
     item_level_required INTEGER DEFAULT 0,
     is_closed BOOLEAN DEFAULT 0,
+    -- No page reads this column, and none may. The developer allows publishing Old Valorath
+    -- except everything related to the riddles that open the Noble Halls.
     requires_lore_trial BOOLEAN NOT NULL DEFAULT 0,
 
     -- Search keywords (generated: "portal" + destination zone name)
@@ -1626,7 +1625,6 @@ CREATE TABLE zone_triggers (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
     zone_id INTEGER NOT NULL REFERENCES zones(zone_id),
-    is_outdoor BOOLEAN DEFAULT 0,
     discovery_exp INTEGER,             -- EXP granted for discovering this named area
     position_x REAL,
     position_y REAL,
@@ -1635,13 +1633,13 @@ CREATE TABLE zone_triggers (
     bounds_min_y REAL,
     bounds_max_x REAL,
     bounds_max_y REAL,
-    bloom_color TEXT DEFAULT '#FFFFFFFF',
-    light_intensity REAL DEFAULT 0.5,
-    environment_hazard_skill_id TEXT REFERENCES skills(id)
+    environment_hazard_skill_id TEXT REFERENCES skills(id),
+    -- A resist of this value against the hazard spares a player or mercenary. 0 spares nobody.
+    -- Source: server-scripts/ZoneTrigger.cs:ActiveEnviromentHazard — compares the resist of the hazard's type.
+    hazard_threshold INTEGER NOT NULL DEFAULT 0 CHECK (hazard_threshold >= 0)
 );
 
 CREATE INDEX idx_zone_triggers_zone ON zone_triggers(zone_id);
-CREATE INDEX idx_zone_triggers_is_outdoor ON zone_triggers(is_outdoor);
 
 -- =============================================================================
 -- TRAPS
@@ -1663,6 +1661,10 @@ CREATE TABLE traps (
 
     -- Debuff (disarmable, dangerous_ground) or damage (wall_trap) skill applied
     effect_skill_id TEXT REFERENCES skills(id),
+    -- The weaker debuff that dangerous ground applies to a mercenary or combat pet instead.
+    -- NULL when both take effect_skill_id, and for every other trap.
+    -- Source: server-scripts/DangerousGround.cs:ActivateDangerousGround — uses effectTrapReduced for a Pet that is no familiar.
+    companion_effect_skill_id TEXT REFERENCES skills(id),
 
     -- Local activation message shown by disarmable traps
     message TEXT,
@@ -1690,6 +1692,7 @@ CREATE INDEX idx_traps_zone ON traps(zone_id);
 CREATE INDEX idx_traps_sub_zone ON traps(sub_zone_id);
 CREATE INDEX idx_traps_type ON traps(type);
 CREATE INDEX idx_traps_effect_skill ON traps(effect_skill_id);
+CREATE INDEX idx_traps_companion_effect_skill ON traps(companion_effect_skill_id);
 
 -- =============================================================================
 -- GATHERING RESOURCES
@@ -1921,8 +1924,6 @@ CREATE TABLE pets (
     fear_immune BOOLEAN NOT NULL DEFAULT 0,
     has_buffs BOOLEAN DEFAULT 0,
     has_heals BOOLEAN DEFAULT 0,
-    -- Pet.seekTargetBack: whether the pet may reposition behind its target.
-    seek_target_back BOOLEAN NOT NULL DEFAULT 1,
     -- NecromancerPetStats keeps the pet at its owner's level and adds a bonus per
     -- owner veteran point.
     has_necromancer_pet_stats BOOLEAN NOT NULL DEFAULT 0,
@@ -1936,10 +1937,6 @@ CREATE TABLE pets (
     health_per_level INTEGER DEFAULT 0,
     mana_base INTEGER DEFAULT 0,
     mana_per_level INTEGER DEFAULT 0,
-    energy_base INTEGER DEFAULT 0,
-    energy_per_level INTEGER DEFAULT 0,
-    base_mana_recovery_rate INTEGER DEFAULT 0,
-    base_energy_recovery_rate INTEGER DEFAULT 0,
     damage_base INTEGER DEFAULT 0,
     damage_per_level INTEGER DEFAULT 0,
     magic_damage_base INTEGER DEFAULT 0,
@@ -1981,14 +1978,10 @@ CREATE TABLE market_definitions (
     stall_count_min INTEGER NOT NULL,
     stall_count_max INTEGER NOT NULL,
     trader_level_min INTEGER NOT NULL,
-    trader_level_max INTEGER NOT NULL,
     stock_lots_min INTEGER NOT NULL,
     stock_lots_max INTEGER NOT NULL,
     stock_seconds_min INTEGER NOT NULL,
     stock_seconds_max INTEGER NOT NULL,
-    corpse_seconds INTEGER NOT NULL,
-    call_seconds_min INTEGER NOT NULL,
-    call_seconds_max INTEGER NOT NULL,
     price_percent_min INTEGER NOT NULL,
     price_percent_max INTEGER NOT NULL,
     find_time_constant_seconds INTEGER NOT NULL,
@@ -1996,8 +1989,7 @@ CREATE TABLE market_definitions (
     find_dt_first_seconds INTEGER NOT NULL,
     exclusive_seconds INTEGER NOT NULL,
     dungeon_find_share REAL NOT NULL,
-    find_blocks_category INTEGER NOT NULL,
-    buy_range REAL NOT NULL
+    find_blocks_category INTEGER NOT NULL
 );
 CREATE TABLE market_stalls (
     id TEXT PRIMARY KEY,

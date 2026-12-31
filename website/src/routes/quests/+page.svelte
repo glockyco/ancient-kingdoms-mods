@@ -501,6 +501,17 @@
               Talk to the completion NPC
             </td>
           </tr>
+          <!-- Source: server-scripts/GatherInventoryQuest.cs:IsFulfilled; server-scripts/EpicGatherQuest.cs:IsFulfilled,MeetsAdditionalRequirements — a quest without items is fulfilled once its books are read and its profession levels reached. -->
+          <tr class="border-b last:border-0">
+            <td class="px-4 py-2"><QuestTypeBadge type="Talk" /></td>
+            <td class="px-4 py-2">
+              Done as soon as you accept, unless the quest also asks for a book
+              or a profession level. Those count even from before.
+            </td>
+            <td class="px-4 py-2 text-muted-foreground">
+              Talk to the completion NPC
+            </td>
+          </tr>
           <!-- Source: server-scripts/GatherQuest.cs:OnGatherQuestItem,IsFulfilled; server-scripts/PlayerQuests.cs:isGatherQuestNeededItem — Gather quests record items collected after acceptance. -->
           <tr class="border-b last:border-0">
             <td class="px-4 py-2"><QuestTypeBadge type="Gather" /></td>

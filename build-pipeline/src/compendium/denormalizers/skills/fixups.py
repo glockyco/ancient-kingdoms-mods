@@ -66,28 +66,25 @@ def run(conn: sqlite3.Connection) -> None:
     console.print("Applying skill fixups...")
     cursor = conn.cursor()
 
-    # call_of_the_heroes: TargetBuffSkill.cs teleports mercenaries and returns
-    # before any buff application. mana_percent_per_second_bonus and is_cleanse
-    # are set in game data but are never applied at runtime.
+    # Call of the Heroes has mana_percent_per_second_bonus and is_cleanse in the
+    # game data, but it only moves the caster's mercenaries.
     # Source: server-scripts/TargetBuffSkill.cs:TryApplyBuff — isCallHeroes returns before any buff is applied.
     cursor.execute(
         """
         UPDATE skills
         SET mana_percent_per_second_bonus = ?,
             is_cleanse = 0
-        WHERE id = 'call_of_the_heroes'
+        WHERE is_call_heroes = 1
         """,
         (_ZERO_JSON,),
     )
 
     if cursor.rowcount > 0:
         console.print(
-            "  [green]OK[/green] Zeroed spurious buff fields on call_of_the_heroes"
+            f"  [green]OK[/green] Zeroed spurious buff fields on {cursor.rowcount} call skill(s)"
         )
     else:
-        console.print(
-            "  [yellow]WARN[/yellow] call_of_the_heroes not found — fixup skipped"
-        )
+        console.print("  [yellow]WARN[/yellow] No call skill found — fixup skipped")
 
     # Dispel skills: AreaDebuffSkill.cs and TargetDebuffSkill.cs both take an
     # early path when isDispel=true that never reaches AddOrRefreshBuff, so all

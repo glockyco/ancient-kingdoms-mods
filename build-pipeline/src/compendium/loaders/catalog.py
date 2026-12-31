@@ -57,6 +57,7 @@ from compendium.loaders.core import (
     load_stats,
     load_summon_triggers,
     load_treasure_locations,
+    load_trial_of_the_ancients,
     load_virtues,
     load_visual_assets,
     record_achievements,
@@ -148,7 +149,7 @@ def _achievements(ctx: LoadContext) -> None:
 DATASETS: tuple[Dataset, ...] = (
     Dataset(
         "stats",
-        ("stats.json", "items.json", "skills.json", "classes_combat.json", "pets.json"),
+        ("stats.json", "items.json", "skills.json", "pets.json"),
         ("stats", "stat_fields"),
         handler=_plain(load_stats),
     ),
@@ -185,7 +186,6 @@ DATASETS: tuple[Dataset, ...] = (
             "progression_rules",
             "race_progression",
             "class_level_progression",
-            "level_budgets",
         ),
         after=("classes",),
         handler=_plain(load_progression),
@@ -304,10 +304,23 @@ DATASETS: tuple[Dataset, ...] = (
         model=MonsterSpawnData,
     ),
     Dataset(
+        "trial_of_the_ancients",
+        ("trial_of_the_ancients.json",),
+        ("ancients_trial", "ancients_trial_waves", "ancients_trial_monsters"),
+        after=("zones", "monsters", "monster_variants"),
+        handler=_plain(load_trial_of_the_ancients),
+    ),
+    Dataset(
         "monster_variant_skills",
         ("monster_variants.json",),
         ("monster_variant_skills",),
-        after=("skills", "altars", "monster_variants", "monster_spawns"),
+        after=(
+            "skills",
+            "altars",
+            "trial_of_the_ancients",
+            "monster_variants",
+            "monster_spawns",
+        ),
         handler=_plain(load_monster_variant_skills),
     ),
     Dataset(

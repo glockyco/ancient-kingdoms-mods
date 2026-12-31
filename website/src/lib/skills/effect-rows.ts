@@ -1,4 +1,8 @@
-import type { LinearValue, SkillDetailView } from "#lib/types/skills.ts";
+import type {
+  LinearValue,
+  SkillDetailView,
+  SkillStatField,
+} from "#lib/types/skills.ts";
 import { formatPercent } from "#lib/utils/format.ts";
 import { maxRankDuration } from "#lib/utils/formatSkillEffect.ts";
 import { statField, statFieldName } from "#lib/stats.ts";
@@ -26,67 +30,71 @@ export interface EffectRows {
   buff: EffectRow[];
 }
 
-type BuffField = readonly [
-  key: keyof SkillDetailView,
-  format: "number" | "percent",
-];
+type BuffFormat = "number" | "percent";
 
-/** Buff fields in the order a reader sees them. */
-const BUFF_FIELDS: readonly BuffField[] = [
-  ["health_max_bonus", "number"],
-  ["health_max_percent_bonus", "percent"],
-  ["mana_max_bonus", "number"],
-  ["mana_max_percent_bonus", "percent"],
-  ["energy_max_bonus", "number"],
-  ["speed_bonus", "number"],
-  ["damage_bonus", "number"],
-  ["damage_percent_bonus", "percent"],
-  ["magic_damage_bonus", "number"],
-  ["magic_damage_percent_bonus", "percent"],
-  ["defense_bonus", "number"],
-  ["ward_bonus", "number"],
-  ["magic_resist_bonus", "number"],
-  ["poison_resist_bonus", "number"],
-  ["fire_resist_bonus", "number"],
-  ["cold_resist_bonus", "number"],
-  ["disease_resist_bonus", "number"],
-  ["haste_bonus", "percent"],
-  ["spell_haste_bonus", "percent"],
-  ["critical_chance_bonus", "percent"],
-  ["critical_resist_bonus", "percent"],
-  ["accuracy_bonus", "percent"],
-  ["block_chance_bonus", "percent"],
-  ["fear_resist_chance_bonus", "percent"],
-  ["cooldown_reduction_percent", "percent"],
-  ["damage_shield", "number"],
-  ["heal_on_hit_percent", "percent"],
-  ["healing_per_second_bonus", "number"],
-  ["health_percent_per_second_bonus", "percent"],
-  ["mana_per_second_bonus", "number"],
-  ["mana_percent_per_second_bonus", "percent"],
-  ["energy_per_second_bonus", "number"],
-  ["energy_percent_per_second_bonus", "percent"],
-  ["strength_bonus", "number"],
-  ["intelligence_bonus", "number"],
-  ["dexterity_bonus", "number"],
-  ["constitution_bonus", "number"],
-  ["wisdom_bonus", "number"],
-  ["charisma_bonus", "number"],
-];
+const BUFF_FORMATS: Readonly<Record<SkillStatField, BuffFormat>> = {
+  health_max_bonus: "number",
+  health_max_percent_bonus: "percent",
+  mana_max_bonus: "number",
+  mana_max_percent_bonus: "percent",
+  energy_max_bonus: "number",
+  speed_bonus: "number",
+  damage_bonus: "number",
+  damage_percent_bonus: "percent",
+  magic_damage_bonus: "number",
+  magic_damage_percent_bonus: "percent",
+  defense_bonus: "number",
+  ward_bonus: "number",
+  magic_resist_bonus: "number",
+  poison_resist_bonus: "number",
+  fire_resist_bonus: "number",
+  cold_resist_bonus: "number",
+  disease_resist_bonus: "number",
+  haste_bonus: "percent",
+  spell_haste_bonus: "percent",
+  critical_chance_bonus: "percent",
+  critical_resist_bonus: "percent",
+  accuracy_bonus: "percent",
+  block_chance_bonus: "percent",
+  fear_resist_chance_bonus: "percent",
+  cooldown_reduction_percent: "percent",
+  damage_shield: "number",
+  heal_on_hit_percent: "percent",
+  healing_per_second_bonus: "number",
+  health_percent_per_second_bonus: "percent",
+  mana_per_second_bonus: "number",
+  mana_percent_per_second_bonus: "percent",
+  energy_per_second_bonus: "number",
+  energy_percent_per_second_bonus: "percent",
+  strength_bonus: "number",
+  intelligence_bonus: "number",
+  dexterity_bonus: "number",
+  constitution_bonus: "number",
+  wisdom_bonus: "number",
+  charisma_bonus: "number",
+};
+
+/** Every stat a skill can change with its format, in the order a reader sees them. */
+export const BUFF_FIELDS = Object.entries(BUFF_FORMATS) as [
+  SkillStatField,
+  BuffFormat,
+][];
 
 /** Fields that a mercenary raises by its own ranks, so the skill's value is only the first. */
-const MERCENARY_RANK_FIELDS = new Set<keyof SkillDetailView>([
+const MERCENARY_RANK_FIELDS = new Set<SkillStatField>([
   "damage_percent_bonus",
   "magic_damage_percent_bonus",
   "haste_bonus",
   "accuracy_bonus",
 ]);
 
-// Source: server-scripts/AreaBuffSkill.cs:TryApplyBuff; TargetBuffSkill.cs:TryApplyBuff — cleanse, teleport and cooldown-reduction spells apply no buff, so their duration is never used.
+// Source: server-scripts/AreaBuffSkill.cs:TryApplyBuff; TargetBuffSkill.cs:TryApplyBuff — cleanse, teleport, bind, mercenary-calling and cooldown-reduction spells apply no buff, so their duration is never used.
 function hasTimedEffect(skill: SkillDetailView): boolean {
   return (
     !skill.is_cleanse &&
     !skill.is_teleport &&
+    !skill.is_bind_spell &&
+    !skill.is_call_heroes &&
     !hasLinearValue(skill.cooldown_reduction_percent) &&
     !skill.is_necromancer_reaper_form &&
     !skill.paladin_aura_kind &&
@@ -125,6 +133,10 @@ export function skillEffectRows(
     ]),
     damage: kept([
       number("Skill Damage", skill.damage),
+      skill.number_projectiles > 1 && {
+        label: "Projectiles",
+        value: String(skill.number_projectiles),
+      },
       percent("Damage %", skill.damage_percent),
       type("Damage-over-Time Type", skill.damage_over_time_type),
       type("Damage Shield Type", skill.damage_shield_type),
@@ -167,16 +179,17 @@ export function skillEffectRows(
     ]),
     buff: kept([
       ...paladin,
-      ...BUFF_FIELDS.map((field) => buffRow(skill, field)),
+      ...BUFF_FIELDS.map(([key, format]) => buffRow(skill, key, format)),
     ]),
   };
 }
 
 function buffRow(
   skill: SkillDetailView,
-  [key, format]: BuffField,
+  key: SkillStatField,
+  format: BuffFormat,
 ): EffectRow | null {
-  const value = skill[key] as LinearValue | null;
+  const value = skill[key];
   if (!value) return null;
   const write = format === "percent" ? formatLinearPercent : formatLinear;
   if (

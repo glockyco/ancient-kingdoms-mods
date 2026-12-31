@@ -2,7 +2,12 @@ import { WILD_STRIKE_SHARE_PER_RANK } from "#lib/calculation/attribute-rules.ts"
 import { ceilToInt, addF32, multiplyF32 } from "#lib/calculation/unity-math.ts";
 import { paladinValues } from "./paladin-rules.ts";
 import { songRanks, songRankValue } from "./song.ts";
-import type { LinearValue, SkillDetailView } from "#lib/types/skills.ts";
+import type {
+  LinearSkillField,
+  LinearValue,
+  SkillDetailView,
+  SkillStatField,
+} from "#lib/types/skills.ts";
 import { formatNumber, formatPercent, formatRange } from "#lib/utils/format.ts";
 import type { StatField } from "#lib/generated/stat-vocabulary.ts";
 import { statField, statFieldName, formatStatField } from "#lib/stats.ts";
@@ -21,8 +26,51 @@ export interface ScalingColumn {
   stat?: StatField;
 }
 
+/** Every stat a skill can change, in the order of the rank table's columns. */
+const STAT_COLUMNS: Readonly<Record<SkillStatField, true>> = {
+  health_max_bonus: true,
+  health_max_percent_bonus: true,
+  mana_max_bonus: true,
+  mana_max_percent_bonus: true,
+  energy_max_bonus: true,
+  defense_bonus: true,
+  ward_bonus: true,
+  magic_resist_bonus: true,
+  damage_bonus: true,
+  damage_percent_bonus: true,
+  magic_damage_bonus: true,
+  magic_damage_percent_bonus: true,
+  haste_bonus: true,
+  spell_haste_bonus: true,
+  speed_bonus: true,
+  critical_chance_bonus: true,
+  critical_resist_bonus: true,
+  accuracy_bonus: true,
+  block_chance_bonus: true,
+  fear_resist_chance_bonus: true,
+  damage_shield: true,
+  cooldown_reduction_percent: true,
+  heal_on_hit_percent: true,
+  healing_per_second_bonus: true,
+  health_percent_per_second_bonus: true,
+  mana_per_second_bonus: true,
+  mana_percent_per_second_bonus: true,
+  energy_per_second_bonus: true,
+  energy_percent_per_second_bonus: true,
+  strength_bonus: true,
+  intelligence_bonus: true,
+  dexterity_bonus: true,
+  constitution_bonus: true,
+  wisdom_bonus: true,
+  charisma_bonus: true,
+  poison_resist_bonus: true,
+  fire_resist_bonus: true,
+  cold_resist_bonus: true,
+  disease_resist_bonus: true,
+};
+
 const SCALING_FIELDS: Array<{
-  key: keyof SkillDetailView;
+  key: LinearSkillField;
   label: string;
   isPercent: boolean;
   suffix: string;
@@ -124,50 +172,10 @@ const SCALING_FIELDS: Array<{
     isPercent: true,
     suffix: "",
   },
-  ...[
-    "health_max_bonus",
-    "health_max_percent_bonus",
-    "mana_max_bonus",
-    "mana_max_percent_bonus",
-    "energy_max_bonus",
-    "defense_bonus",
-    "ward_bonus",
-    "magic_resist_bonus",
-    "damage_bonus",
-    "damage_percent_bonus",
-    "magic_damage_bonus",
-    "magic_damage_percent_bonus",
-    "haste_bonus",
-    "spell_haste_bonus",
-    "speed_bonus",
-    "critical_chance_bonus",
-    "critical_resist_bonus",
-    "accuracy_bonus",
-    "block_chance_bonus",
-    "fear_resist_chance_bonus",
-    "damage_shield",
-    "cooldown_reduction_percent",
-    "heal_on_hit_percent",
-    "healing_per_second_bonus",
-    "health_percent_per_second_bonus",
-    "mana_per_second_bonus",
-    "mana_percent_per_second_bonus",
-    "energy_per_second_bonus",
-    "energy_percent_per_second_bonus",
-    "strength_bonus",
-    "intelligence_bonus",
-    "dexterity_bonus",
-    "constitution_bonus",
-    "wisdom_bonus",
-    "charisma_bonus",
-    "poison_resist_bonus",
-    "fire_resist_bonus",
-    "cold_resist_bonus",
-    "disease_resist_bonus",
-  ].map((key) => {
+  ...(Object.keys(STAT_COLUMNS) as SkillStatField[]).map((key) => {
     const stat = statField("skill", key);
     return {
-      key: key as keyof SkillDetailView,
+      key,
       label: statFieldName(stat),
       stat,
       isPercent: false,
@@ -259,7 +267,7 @@ export function scalingColumns(
       skill.health_cost_percent?.bonus_per_level ===
         skill.mana_restored_percent?.bonus_per_level;
     if (sharedConversion && def.key === "mana_restored_percent") continue;
-    const val = skill[def.key] as LinearValue | null;
+    const val = skill[def.key];
     const points = songRanks(skill, def.key);
     if (
       val &&
@@ -268,16 +276,14 @@ export function scalingColumns(
       const damageTick =
         (def.key === "healing_per_second_bonus" ||
           def.key === "health_percent_per_second_bonus") &&
-        val.base_value < 0;
+        val.base_value < 0
+          ? def.key
+          : null;
       const field = damageTick
         ? { base_value: -val.base_value, bonus_per_level: -val.bonus_per_level }
         : val;
       const label = damageTick
-        ? healthTickName(
-            skill,
-            def.key as
-              "healing_per_second_bonus" | "health_percent_per_second_bonus",
-          )
+        ? healthTickName(skill, damageTick)
         : sharedConversion && def.key === "health_cost_percent"
           ? "Conversion (% of Maximum Hit Points and Mana)"
           : def.label;
@@ -289,7 +295,7 @@ export function scalingColumns(
         energyReduction:
           def.key === "energy_cost" ? skill.energy_cost_reduction : undefined,
         isPercent: damageTick
-          ? def.key === "health_percent_per_second_bonus"
+          ? damageTick === "health_percent_per_second_bonus"
           : def.isPercent,
         suffix: def.suffix,
         stat: damageTick ? undefined : def.stat,

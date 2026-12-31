@@ -90,7 +90,7 @@ class VisualAssetData(ExportModel):
     height: int
 
 
-StatSource = Literal["item", "skill", "class", "pet"]
+StatSource = Literal["item", "skill", "pet"]
 StatModifier = Literal["flat", "percent", "per_second", "percent_of_max_per_second"]
 
 
@@ -168,7 +168,6 @@ class MonsterSpawnData(ExportModel):
     loot_zone_number: int = Field(ge=0)
 
     # Movement and patrol
-    move_probability: float
     move_distance: float
     is_patrolling: bool
     patrol_waypoints: list[Any]
@@ -181,7 +180,6 @@ class MonsterData(ExportModel):
     name: str
     type_name: str
     class_name: str
-    zone_bestiary: str  # Manually set zone name for bestiary display
     boss_fatecharm_id: str | None
 
     # Classification flags
@@ -329,8 +327,6 @@ class PetData(ExportModel):
     fear_immune: bool = False
     has_buffs: bool = False
     has_heals: bool = False
-    # Pet.seekTargetBack: whether the pet may reposition behind its target.
-    seek_target_back: bool = True
     # NecromancerPetStats keeps the pet at its owner's level and adds a bonus per
     # owner veteran point.
     has_necromancer_pet_stats: bool = False
@@ -346,10 +342,6 @@ class PetData(ExportModel):
     health_per_level: int = 0
     mana_base: int = 0
     mana_per_level: int = 0
-    energy_base: int = 0
-    energy_per_level: int = 0
-    base_mana_recovery_rate: int = 0
-    base_energy_recovery_rate: int = 0
     damage_base: int = 0
     damage_per_level: int = 0
     magic_damage_base: int = 0
@@ -587,14 +579,12 @@ class NpcSpawnData(ExportModel):
     origin_follow_position: Position | None = None
     follow_distance: float = 0.0
     move_distance: float = 0.0
-    move_probability: float = 0.0
     patrol_waypoints: list[Any] = []
 
     # Teleport (spawn-specific destination for teleporter NPCs)
     teleport_zone_id: str | None = None
     teleport_destination: Position | None = None
     teleport_price: int = 0
-    teleport_message: str | None = None
 
     @field_validator("quest_offers")
     @classmethod
@@ -708,7 +698,6 @@ class NpcData(ExportModel):
     respawn_dungeon_id: int = 0
     gold_required_respawn_dungeon: int = 0
     respawn_probability: float = 1.0
-    can_hide_after_spawn: bool = False
     respawn_time: float = 0.0
     gold_min: int = 0
     gold_max: int = 0
@@ -878,8 +867,6 @@ class SkillData(ExportModel):
     cast_time: SkillBonus | None = None
     cast_range: SkillBonus | None = None
     learn_default: bool = False
-    show_cast_bar: bool = False
-    cancel_cast_if_target_died: bool = True
     allow_dungeon: bool = True
     tooltip_template: str = ""
     icon_path: str = ""
@@ -896,8 +883,9 @@ class SkillData(ExportModel):
     is_resurrect_skill: bool = False
     is_only_for_magic_classes: bool = False
     is_permanent: bool = False
-    is_avatar_war: bool = False
     is_enrage: bool = False
+    # PassiveSkill: the bonus shrinks with the share of Rage or Mana left.
+    is_resource_depending: bool = False
     is_familiar: bool = False
     followup_default_attack: bool = False
     base_skill: bool = False
@@ -940,6 +928,8 @@ class SkillData(ExportModel):
     area_objects_to_spawn: int = 0
     # ChanneledTargetDamageSkill damage pulses; 0 for a skill that is not channeled.
     channel_pulses: int = Field(default=0, ge=0)
+    # FrontalProjectilesSkill projectiles in one cast; 0 for any other skill.
+    number_projectiles: int = Field(default=0, ge=0)
 
     # Damage
     damage: SkillBonus | None = None
@@ -1002,6 +992,8 @@ class SkillData(ExportModel):
     is_double_exp_spell: bool = False
     also_buff_active_pet: bool = False
     is_toggle_stance: bool = False
+    is_call_heroes: bool = False
+    is_bind_spell: bool = False
 
     # Buff/debuff
     duration_base: float = 0.0
@@ -1094,9 +1086,6 @@ class SkillData(ExportModel):
 class ClassData(ExportModel):
     """Class data merged from classes.json (manual) + classes_combat.json (exported)."""
 
-    # The compendium doesn't show how fast a class recovers Mana or Rage.
-    unused_fields = frozenset({"base_mana_recovery_rate", "base_energy_recovery_rate"})
-
     id: str
     name: str
     description: str
@@ -1105,36 +1094,6 @@ class ClassData(ExportModel):
     difficulty: int  # 1-3 (Easy, Medium, Hard)
     resource_type: str  # "mana", "energy" or "songs"
     compatible_races: list[str]
-
-    # Combat stats from classes_combat.json (LinearInt: actual = base + per_level * (level - 1))
-    base_health_value: int = 0
-    base_health_per_level: int = 0
-    base_mana_value: int = 0
-    base_mana_per_level: int = 0
-    base_energy_value: int = 0
-    base_energy_per_level: int = 0
-    base_damage_value: int = 0
-    base_damage_per_level: int = 0
-    base_magic_damage_value: int = 0
-    base_magic_damage_per_level: int = 0
-    base_defense_value: int = 0
-    base_defense_per_level: int = 0
-    base_magic_resist_value: int = 0
-    base_magic_resist_per_level: int = 0
-    base_poison_resist_value: int = 0
-    base_poison_resist_per_level: int = 0
-    base_fire_resist_value: int = 0
-    base_fire_resist_per_level: int = 0
-    base_cold_resist_value: int = 0
-    base_cold_resist_per_level: int = 0
-    base_disease_resist_value: int = 0
-    base_disease_resist_per_level: int = 0
-    base_block_chance_value: float = 0
-    base_block_chance_per_level: float = 0
-    base_accuracy_value: float = 0
-    base_accuracy_per_level: float = 0
-    base_critical_chance_value: float = 0
-    base_critical_chance_per_level: float = 0
 
 
 EquipmentCategory = Literal[
@@ -1202,14 +1161,6 @@ class ClassLevelProgressionData(ExportModel):
     automatic_attributes: AttributeValuesData
 
 
-class LevelBudgetData(ExportModel):
-    """Normal skill and attribute points earned by one level."""
-
-    level: int = Field(ge=1)
-    normal_skill_points: int = Field(ge=0)
-    attribute_points: int = Field(ge=0)
-
-
 class ProgressionExportData(ExportModel):
     """Character progression rules from progression.json."""
 
@@ -1219,7 +1170,6 @@ class ProgressionExportData(ExportModel):
     veteran_skill_points_per_veteran: int = Field(ge=0)
     races: list[RaceProgressionData] = Field(min_length=1)
     class_levels: list[ClassLevelProgressionData] = Field(min_length=1)
-    level_budgets: list[LevelBudgetData] = Field(min_length=1)
 
 
 # =============================================================================
@@ -1464,14 +1414,10 @@ class MilldennMarketData(ExportModel):
     stall_count_min: int = Field(ge=1)
     stall_count_max: int = Field(ge=1)
     trader_level_min: int = Field(ge=1)
-    trader_level_max: int = Field(ge=1)
     stock_lots_min: int = Field(ge=1)
     stock_lots_max: int = Field(ge=1)
     stock_seconds_min: int = Field(ge=1)
     stock_seconds_max: int = Field(ge=1)
-    corpse_seconds: int = Field(ge=1)
-    call_seconds_min: int = Field(ge=1)
-    call_seconds_max: int = Field(ge=1)
     price_percent_min: int = Field(ge=1)
     price_percent_max: int = Field(ge=1)
     find_time_constant_seconds: int = Field(ge=1)
@@ -1481,7 +1427,6 @@ class MilldennMarketData(ExportModel):
     exclusive_seconds: int = Field(ge=1)
     dungeon_find_share: float = Field(gt=0, lt=1)
     find_blocks_category: int = Field(ge=0)
-    buy_range: float = Field(gt=0)
     lists: list[MarketListData]
 
     @model_validator(mode="after")
@@ -1492,10 +1437,8 @@ class MilldennMarketData(ExportModel):
             raise ValueError("stalls must cover every index up to the maximum count")
         for name, low, high in (
             ("stall count", self.stall_count_min, self.stall_count_max),
-            ("trader level", self.trader_level_min, self.trader_level_max),
             ("stock size", self.stock_lots_min, self.stock_lots_max),
             ("stock time", self.stock_seconds_min, self.stock_seconds_max),
-            ("call time", self.call_seconds_min, self.call_seconds_max),
             ("price percent", self.price_percent_min, self.price_percent_max),
             (
                 "first find interval",
@@ -1592,6 +1535,8 @@ class TrapData(ExportModel):
     sub_zone_id: str | None = None
     position: Position
     effect_skill_id: str | None = None
+    # The weaker debuff that dangerous ground applies to a mercenary or combat pet.
+    companion_effect_skill_id: str | None = None
     message: str | None = None
     has_teleport: bool = False
     teleport_zone_id: str | None = None
@@ -1615,10 +1560,7 @@ class ZoneData(ExportModel):
     name: str
     is_dungeon: bool = False
     weather_type: str = "None"
-    weather_probability: float = 0.0
     description: str = ""
-    min_zoom_map: float = 80.0
-    max_zoom_map: float = 210.0
 
 
 class ZoneTriggerData(ExportModel):
@@ -1627,15 +1569,14 @@ class ZoneTriggerData(ExportModel):
     id: str
     name: str
     zone_id: int
-    is_outdoor: bool = True
     position: Position
-    bloom_color: str = "#FFFFFFFF"
-    light_intensity: float = 0.5
     bounds_min_x: float | None = None
     bounds_min_y: float | None = None
     bounds_max_x: float | None = None
     bounds_max_y: float | None = None
     environment_hazard_skill_id: str | None = None
+    # A resist of this value spares a player or mercenary. 0 spares nobody.
+    hazard_threshold: int = Field(default=0, ge=0)
 
 
 # =============================================================================
@@ -2059,8 +2000,8 @@ class RegionalEventData(ExportModel):
 # =============================================================================
 
 
-class AltarWaveMonster(ExportModel):
-    """Monster spawn in an altar wave."""
+class WaveMonster(ExportModel):
+    """Monster spawn in a wave of an altar or of the Trial of the Ancients."""
 
     monster_id: str
     variant_id: str
@@ -2079,7 +2020,7 @@ class AltarWave(ExportModel):
     seconds_before_start: int = 0
     seconds_to_complete_wave: int
     require_all_monsters_cleared: bool = False
-    monsters: list[AltarWaveMonster] = []
+    monsters: list[WaveMonster] = []
 
 
 class AltarData(ExportModel):
@@ -2112,6 +2053,28 @@ class AltarData(ExportModel):
     total_waves: int = 0
     estimated_duration_seconds: int = 0
     waves: list[AltarWave] = []
+
+
+# =============================================================================
+# Trial of the Ancients Models
+# =============================================================================
+
+
+class TrialWave(ExportModel):
+    """One wave of the trial."""
+
+    wave_number: int = Field(ge=0)
+    seconds_to_complete_wave: int = Field(gt=0)
+    monsters: list[WaveMonster] = Field(min_length=1)
+
+
+class TrialOfTheAncientsData(ExportModel):
+    """The whole of trial_of_the_ancients.json."""
+
+    zone_id: str
+    start_delay_seconds: int = Field(gt=0)
+    health_multiplier: float = Field(gt=0)
+    waves: list[TrialWave] = Field(min_length=1)
 
 
 # =============================================================================

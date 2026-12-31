@@ -1,3 +1,4 @@
+import type { TrapType } from "#lib/constants/traps.ts";
 import type {
   PaladinAuraKind,
   SkillDetailView,
@@ -26,7 +27,7 @@ const SKILL_CASTER_COLUMNS = `(
         SELECT COUNT(DISTINCT ns.npc_id) FROM npc_skills ns
         WHERE ns.skill_id = s.id
       ) AS caster_npc_count,
-      (SELECT COUNT(*) FROM traps t WHERE t.effect_skill_id = s.id) AS caster_trap_count,
+      (SELECT json_group_array(DISTINCT t.type) FROM traps t WHERE t.effect_skill_id = s.id) AS caster_trap_types,
       coalesce(json_array_length(s.granted_by_items), 0) AS caster_item_count,
       (
         SELECT json_group_array(json_object(
@@ -85,7 +86,8 @@ export interface SkillCasters {
   pets: SkillCasterPet[];
   monsterCount: number;
   npcCount: number;
-  trapCount: number;
+  /** The distinct kinds of the traps that apply the skill. */
+  trapTypes: TrapType[];
   /** Items that cast or apply the skill: scrolls, potions, food, relics and weapons. */
   itemCount: number;
   weaponProcs: SkillWeaponProc[];
@@ -151,7 +153,7 @@ export function skillCastersFromRow(
     }),
     monsterCount: count(row, "caster_monster_count"),
     npcCount: count(row, "caster_npc_count"),
-    trapCount: count(row, "caster_trap_count"),
+    trapTypes: jsonArray(row, "caster_trap_types") as TrapType[],
     itemCount: count(row, "caster_item_count"),
     weaponProcs: jsonArray(row, "caster_weapon_procs").map((entry) => {
       const item = record(entry, "caster_weapon_procs");
@@ -179,6 +181,21 @@ export function skillCastersFromRow(
       },
     ),
   };
+}
+
+// Source: server-scripts/DangerousGround.cs:ActivateDangerousGround; ZoneTrigger.cs:ActiveEnviromentHazard; Skills.cs:TryAddOrRefreshBuff — dangerous ground and zone hazards add the debuff directly, and none of the three rolls a resist.
+// Source: server-scripts/Trap.cs:OnTriggerEnter2D; WallTrap.cs:ActivateTrap,GetResistChance — disarmable traps and wall traps roll the matching resist first.
+/** Whether nothing that rolls a resist applies the skill, so that only a hazard can. */
+export function onlyHazardsApply(
+  skill: SkillDetailView,
+  casters: SkillCasters,
+): boolean {
+  return (
+    skill.player_classes.length === 0 &&
+    casters.pets.length === 0 &&
+    casters.monsterCount + casters.npcCount + casters.itemCount === 0 &&
+    casters.trapTypes.every((type) => type === "dangerous_ground")
+  );
 }
 
 /** The skill page's view of a row selected with `SKILL_DETAIL_COLUMNS`. */
@@ -416,6 +433,9 @@ export function skillDetailFromRow(
     is_teleport: Boolean(skillRaw.is_teleport),
     is_blindness: Boolean(skillRaw.is_blindness),
     is_enrage: Boolean(skillRaw.is_enrage),
+    is_resource_depending: Boolean(skillRaw.is_resource_depending),
+    is_call_heroes: Boolean(skillRaw.is_call_heroes),
+    is_bind_spell: Boolean(skillRaw.is_bind_spell),
     is_double_exp_spell: Boolean(skillRaw.is_double_exp_spell),
     scales_with_charisma: Boolean(skillRaw.scales_with_charisma),
     charisma_power_bonus_multiplier: Number(
@@ -484,5 +504,6 @@ export function skillDetailFromRow(
     area_projectile: Boolean(skillRaw.area_projectile),
     area_object_size: (skillRaw.area_object_size as number) || 0,
     area_objects_to_spawn: (skillRaw.area_objects_to_spawn as number) || 0,
+    number_projectiles: Number(skillRaw.number_projectiles ?? 0),
   };
 }

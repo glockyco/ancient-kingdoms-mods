@@ -11,7 +11,6 @@ import type {
   SkillMechanicsSpec,
 } from "#lib/types/skills.ts";
 import {
-  hasNonZeroField,
   NOTED_FIELDS,
   type AreaHealCaster,
   type NotedField,
@@ -34,12 +33,14 @@ import {
   monsterDamageStats,
   skillMechanicsSpec,
 } from "#lib/utils/skillMechanics.ts";
+import { linearAt } from "#lib/utils/linear-value.ts";
 import { damageDeductions } from "./damage-calculations";
 import {
   effectScalings,
   healWisdomShare,
   type EffectScaling,
 } from "./effect-calculations";
+import { isLinearValue } from "./skill-format";
 import type { SkillCasters } from "./skillDetail";
 
 /** Whose attribute a note refers to. */
@@ -306,8 +307,8 @@ function hoistSongNote(
   notes: SummaryNotes,
 ): void {
   if (!skill.is_bard_song) return;
-  const shown = LINEAR_FIELDS.filter((field) => hasNonZeroField(skill[field]));
-  const fields = shown.flatMap((field) =>
+  const shown = effectValues(skill);
+  const fields = shown.flatMap(([field]) =>
     NOTED_FIELDS.filter((noted) => noted === field),
   );
   const [first] = fields;
@@ -438,7 +439,7 @@ function npcCasterOnly(skill: SkillDetailView, casters: SkillCasters): boolean {
     skill.player_classes.length === 0 &&
     casters.pets.length === 0 &&
     casters.itemCount === 0 &&
-    casters.trapCount === 0 &&
+    casters.trapTypes.length === 0 &&
     casters.monsterCount + casters.npcCount > 0
   );
 }
@@ -457,71 +458,33 @@ function potionBuffLevel(
   return casters.potionBuffLevels[0];
 }
 
-/** Every rank-scaled field of the formatter input. */
-const LINEAR_FIELDS = [
-  "damage",
-  "damage_percent",
-  "lifetap_percent",
-  "knockback_chance",
-  "stun_chance",
-  "stun_time",
-  "fear_chance",
-  "fear_time",
-  "aggro",
-  "heals_health",
-  "heals_mana",
-  "charmed_damage_percent",
-  "health_cost_percent",
-  "mana_restored_percent",
-  "healing_percent",
-  "health_max_bonus",
-  "health_max_percent_bonus",
-  "mana_max_bonus",
-  "mana_max_percent_bonus",
-  "energy_max_bonus",
-  "defense_bonus",
-  "ward_bonus",
-  "magic_resist_bonus",
-  "poison_resist_bonus",
-  "fire_resist_bonus",
-  "cold_resist_bonus",
-  "disease_resist_bonus",
-  "damage_bonus",
-  "damage_percent_bonus",
-  "magic_damage_bonus",
-  "magic_damage_percent_bonus",
-  "haste_bonus",
-  "spell_haste_bonus",
-  "speed_bonus",
-  "critical_chance_bonus",
-  "critical_resist_bonus",
-  "accuracy_bonus",
-  "block_chance_bonus",
-  "fear_resist_chance_bonus",
-  "damage_shield",
-  "cooldown_reduction_percent",
-  "heal_on_hit_percent",
-  "healing_per_second_bonus",
-  "health_percent_per_second_bonus",
-  "mana_per_second_bonus",
-  "mana_percent_per_second_bonus",
-  "energy_per_second_bonus",
-  "energy_percent_per_second_bonus",
-  "strength_bonus",
-  "intelligence_bonus",
-  "dexterity_bonus",
-  "charisma_bonus",
-  "wisdom_bonus",
-  "constitution_bonus",
-  "lifetap_healing_percent_bonus",
-  "damage_over_time_execute_bonus",
-  "paladin_aura_strength",
-  "paladin_beacon_healing_percent",
-  "paladin_guardian_reduction",
-  "paladin_party_reduction",
-  "paladin_sacrifice_share",
-  "paladin_devotion_bonus",
-] as const satisfies readonly (keyof Skill & keyof SkillDetailView)[];
+/** What a cast costs and how long it takes, which no summary states. */
+const COST_FIELDS = new Set<string>([
+  "mana_cost",
+  "energy_cost",
+  "cooldown",
+  "cast_time",
+  "cast_range",
+]);
+
+/** The rank-scaled values of a skill's effect, by field. */
+function effectValues(
+  skill: SkillDetailView,
+): [field: string, value: LinearValue][] {
+  return Object.entries(skill).filter(
+    (entry): entry is [string, LinearValue] =>
+      isLinearValue(entry[1]) && !COST_FIELDS.has(entry[0]),
+  );
+}
+
+/** A skill's fields without the empty ones, because each monster page carries the inputs of its skills. */
+function presentFields(skill: SkillDetailView): Partial<SkillDetailView> {
+  return Object.fromEntries(
+    Object.entries(skill).filter(
+      ([, value]) => value !== null && value !== false,
+    ),
+  );
+}
 
 /**
  * The formatter input for a skill, with the stats, deductions and attribute
@@ -539,164 +502,15 @@ export function skillEffectInput(
   const npcOnly = npcCasterOnly(skill, casters);
   const potionLevel = potionBuffLevel(skill, casters);
   const input: Skill = {
-    id: skill.id,
+    ...presentFields(skill),
     skill_type: skill.skill_type,
-    damage_type: skill.damage_type,
-    damage_over_time_type: skill.damage_over_time_type,
-    damage_shield_type: skill.damage_shield_type,
-    max_level: skill.max_level,
-    npc_caster_only: npcOnly,
-    is_mercenary_skill: skill.is_mercenary_skill,
-    required_weapon_category: skill.required_weapon_category,
     cast_range: skill.cast_range?.base_value ?? 0,
-    can_buff_self: skill.can_buff_self,
-    can_buff_others: skill.can_buff_others,
-    area_projectile: skill.area_projectile,
-    is_only_for_magic_classes: skill.is_only_for_magic_classes,
-    is_undead_illusion: skill.is_undead_illusion,
+    npc_caster_only: npcOnly,
     potion_buff_level: potionLevel,
     area_heal_caster: areaHealCaster(skill, spec, casters),
     notes: summaryNotes(skill, spec),
     damage_terms: damageTerms(skill, summaryDamageContexts(spec)),
     monster_damage_terms: monsterDamageStats(skill),
-    knockback_distance: skill.knockback_distance,
-    is_assassination_skill: skill.is_assassination_skill,
-    is_manaburn_skill: skill.is_manaburn_skill,
-    break_armor_prob: skill.break_armor_prob,
-    is_resurrect_skill: skill.is_resurrect_skill,
-    is_balance_health: skill.is_balance_health,
-    healing_percent_per_intelligence: skill.healing_percent_per_intelligence,
-    fear_resist_chance_bonus_cap: skill.fear_resist_chance_bonus_cap,
-    duration_base: skill.duration_base,
-    duration_per_level: skill.duration_per_level,
-    max_rank_duration_bonus: skill.max_rank_duration_bonus,
-    is_permanent: skill.is_permanent,
-    is_double_exp_spell: skill.is_double_exp_spell,
-    is_invisibility: skill.is_invisibility,
-    ignores_see_invisibility: skill.ignores_see_invisibility,
-    illusion_race: skill.illusion_race,
-    is_mana_shield: skill.is_mana_shield,
-    is_cleanse: skill.is_cleanse,
-    is_dispel: skill.is_dispel,
-    is_teleport: skill.is_teleport,
-    is_blindness: skill.is_blindness,
-    is_enrage: skill.is_enrage,
-    is_bard_song: skill.is_bard_song,
-    armor_penetration: skill.armor_penetration || undefined,
-    mercenary_rank_bonuses: skill.mercenary_rank_bonuses,
-    mercenary_spell_haste_rank_bonuses:
-      skill.mercenary_spell_haste_rank_bonuses,
-    is_bard_charm: skill.is_bard_charm,
-    is_bard_final_cadence: skill.is_bard_final_cadence,
-    is_bard_virtuosity: skill.is_bard_virtuosity,
-    additional_damage_percent_per_song:
-      skill.additional_damage_percent_per_song,
-    additional_active_bard_songs: skill.additional_active_bard_songs,
-    unlimited_active_bard_songs: skill.unlimited_active_bard_songs,
-    bard_song_duration_bonus_per_level:
-      skill.bard_song_duration_bonus_per_level,
-    extra_gather_item_chance: skill.extra_gather_item_chance,
-    food_and_drink_buff_duration_bonus_per_level:
-      skill.food_and_drink_buff_duration_bonus_per_level,
-    is_pet_skill: skill.is_pet_skill,
-    channel_pulses: skill.channel_pulses,
-    also_buff_active_pet: skill.also_buff_active_pet,
-    is_necromancer_blood_pact: skill.is_necromancer_blood_pact,
-    is_necromancer_death_bloom: skill.is_necromancer_death_bloom,
-    is_necromancer_pet_buff: skill.is_necromancer_pet_buff,
-    is_necromancer_reaper_form: skill.is_necromancer_reaper_form,
-    is_toggle_stance: skill.is_toggle_stance,
-    conviction_cost: skill.conviction_cost,
-    paladin_aura_kind: skill.paladin_aura_kind,
-    paladin_aura_percent_per_wisdom: skill.paladin_aura_percent_per_wisdom,
-    paladin_aura_empower_duration: skill.paladin_aura_empower_duration,
-    paladin_undead_damage_bonus: skill.paladin_undead_damage_bonus,
-    ward_per_attribute: skill.ward_per_attribute,
-    paladin_party_empowered_duration: skill.paladin_party_empowered_duration,
-    paladin_empowered_ward_per_wisdom: skill.paladin_empowered_ward_per_wisdom,
-    paladin_afterglow_reduction: skill.paladin_afterglow_reduction,
-    paladin_afterglow_hit_limit: skill.paladin_afterglow_hit_limit,
-    paladin_afterglow_hit_limit_per_wisdom:
-      skill.paladin_afterglow_hit_limit_per_wisdom,
-    summoned_monster_id: skill.summoned_monster_id,
-    summoned_monster_name: skill.summoned_monster_name,
-    summoned_monster_level: skill.summoned_monster_level,
-    summon_count_per_cast: skill.summon_count_per_cast,
-    max_active_summons: skill.max_active_summons,
-    pet_name: skill.pet_name,
-    is_familiar: skill.is_familiar,
-    affects_random_target: skill.affects_random_target,
-    area_object_size: skill.area_object_size,
-    area_objects_to_spawn: skill.area_objects_to_spawn,
-    is_poison_debuff: skill.is_poison_debuff,
-    is_fire_debuff: skill.is_fire_debuff,
-    is_cold_debuff: skill.is_cold_debuff,
-    is_disease_debuff: skill.is_disease_debuff,
-    is_melee_debuff: skill.is_melee_debuff,
-    is_magic_debuff: skill.is_magic_debuff,
-    prob_ignore_cleanse: skill.prob_ignore_cleanse,
-    damage: skill.damage,
-    damage_percent: skill.damage_percent,
-    lifetap_percent: skill.lifetap_percent,
-    knockback_chance: skill.knockback_chance,
-    stun_chance: skill.stun_chance,
-    stun_time: skill.stun_time,
-    fear_chance: skill.fear_chance,
-    fear_time: skill.fear_time,
-    aggro: skill.aggro,
-    heals_health: skill.heals_health,
-    heals_mana: skill.heals_mana,
-    charmed_damage_percent: skill.charmed_damage_percent,
-    health_cost_percent: skill.health_cost_percent,
-    mana_restored_percent: skill.mana_restored_percent,
-    healing_percent: skill.healing_percent,
-    health_max_bonus: skill.health_max_bonus,
-    health_max_percent_bonus: skill.health_max_percent_bonus,
-    mana_max_bonus: skill.mana_max_bonus,
-    mana_max_percent_bonus: skill.mana_max_percent_bonus,
-    energy_max_bonus: skill.energy_max_bonus,
-    defense_bonus: skill.defense_bonus,
-    ward_bonus: skill.ward_bonus,
-    magic_resist_bonus: skill.magic_resist_bonus,
-    poison_resist_bonus: skill.poison_resist_bonus,
-    fire_resist_bonus: skill.fire_resist_bonus,
-    cold_resist_bonus: skill.cold_resist_bonus,
-    disease_resist_bonus: skill.disease_resist_bonus,
-    damage_bonus: skill.damage_bonus,
-    damage_percent_bonus: skill.damage_percent_bonus,
-    magic_damage_bonus: skill.magic_damage_bonus,
-    magic_damage_percent_bonus: skill.magic_damage_percent_bonus,
-    haste_bonus: skill.haste_bonus,
-    spell_haste_bonus: skill.spell_haste_bonus,
-    speed_bonus: skill.speed_bonus,
-    critical_chance_bonus: skill.critical_chance_bonus,
-    critical_resist_bonus: skill.critical_resist_bonus,
-    accuracy_bonus: skill.accuracy_bonus,
-    block_chance_bonus: skill.block_chance_bonus,
-    fear_resist_chance_bonus: skill.fear_resist_chance_bonus,
-    damage_shield: skill.damage_shield,
-    cooldown_reduction_percent: skill.cooldown_reduction_percent,
-    heal_on_hit_percent: skill.heal_on_hit_percent,
-    healing_per_second_bonus: skill.healing_per_second_bonus,
-    health_percent_per_second_bonus: skill.health_percent_per_second_bonus,
-    mana_per_second_bonus: skill.mana_per_second_bonus,
-    mana_percent_per_second_bonus: skill.mana_percent_per_second_bonus,
-    energy_per_second_bonus: skill.energy_per_second_bonus,
-    energy_percent_per_second_bonus: skill.energy_percent_per_second_bonus,
-    strength_bonus: skill.strength_bonus,
-    intelligence_bonus: skill.intelligence_bonus,
-    dexterity_bonus: skill.dexterity_bonus,
-    charisma_bonus: skill.charisma_bonus,
-    wisdom_bonus: skill.wisdom_bonus,
-    constitution_bonus: skill.constitution_bonus,
-    lifetap_healing_percent_bonus: skill.lifetap_healing_percent_bonus,
-    damage_over_time_execute_bonus: skill.damage_over_time_execute_bonus,
-    paladin_aura_strength: skill.paladin_aura_strength,
-    paladin_beacon_healing_percent: skill.paladin_beacon_healing_percent,
-    paladin_guardian_reduction: skill.paladin_guardian_reduction,
-    paladin_party_reduction: skill.paladin_party_reduction,
-    paladin_sacrifice_share: skill.paladin_sacrifice_share,
-    paladin_devotion_bonus: skill.paladin_devotion_bonus,
   };
 
   // Source: server-scripts/MonsterSkills.cs:OnStartServer; Skill.cs:level; Npc.cs:UpdateServer_IDLE — monsters and NPCs cast at rank 1 when learnDefault, otherwise rank 0.
@@ -712,20 +526,19 @@ export function skillEffectInput(
         : undefined);
   if (resolvedLevel === undefined) return input;
 
-  for (const field of LINEAR_FIELDS) {
-    const value = input[field];
-    if (!value) continue;
-    input[field] = {
-      base_value:
-        value.base_value + value.bonus_per_level * (resolvedLevel - 1),
-      bonus_per_level: 0,
-    };
-  }
-  input.duration_base =
-    skill.duration_base +
-    skill.duration_per_level * (resolvedLevel - 1) +
-    (resolvedLevel === skill.max_level ? skill.max_rank_duration_bonus : 0);
-  input.duration_per_level = 0;
-  input.max_rank_duration_bonus = 0;
-  return input;
+  return {
+    ...input,
+    ...Object.fromEntries(
+      effectValues(skill).map(([field, value]) => [
+        field,
+        { base_value: linearAt(value, resolvedLevel), bonus_per_level: 0 },
+      ]),
+    ),
+    duration_base:
+      skill.duration_base +
+      skill.duration_per_level * (resolvedLevel - 1) +
+      (resolvedLevel === skill.max_level ? skill.max_rank_duration_bonus : 0),
+    duration_per_level: 0,
+    max_rank_duration_bonus: 0,
+  };
 }

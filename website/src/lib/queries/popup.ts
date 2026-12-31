@@ -16,7 +16,7 @@ import type {
 import {
   gatheringReference,
   castScenarios,
-  inventoryChance,
+  deliveryChance,
   chanceRange,
   type GatheringOdds,
 } from "#lib/acquisition/gathering.ts";
@@ -24,6 +24,7 @@ import { query } from "#lib/db.ts";
 import type { EntityVisualAsset } from "#lib/types/visual-assets.ts";
 import type { ValueRange } from "#lib/types/respawn.ts";
 import { rangeOf } from "#lib/utils/respawn.ts";
+import { NPC_VISIT_VERBS } from "#lib/utils/quests.ts";
 import type { AltarThresholds } from "#lib/calculation/altar.ts";
 import { monsterFatecharm, type FatecharmItem } from "#lib/utils/fatecharm.ts";
 import { triggerAreaRing } from "#lib/map/trigger-area.ts";
@@ -804,8 +805,8 @@ async function fishingOutcomes(
   const ids = [...primaryIds].filter((id): id is string => id !== null);
   const outcomes: FishingPopupOutcome[] = [...ids].map((itemId) => {
     const { min, max } = chanceRange(
-      inventoryChance(lowResults, itemId, "cast"),
-      inventoryChance(highResults, itemId, "cast"),
+      deliveryChance(lowResults, itemId, "cast"),
+      deliveryChance(highResults, itemId, "cast"),
     );
     const item = itemFields(model, itemId);
     return {
@@ -888,23 +889,20 @@ export async function loadGatheringPopupDetails(
   const drops: GatheringPopupDetails["drops"] = [];
   for (const method of methods) {
     const reference = gatheringReference(model, method);
+    const given = (delivery: string) =>
+      delivery === "inventory" || delivery === "quest_progress";
     const ids = new Set(
       method.outputs.flatMap((o) =>
-        o.item_id && !o.withheld && o.delivery === "inventory"
-          ? [o.item_id]
-          : [],
+        o.item_id && !o.withheld && given(o.delivery) ? [o.item_id] : [],
       ),
     );
     for (const result of method.probabilityResults)
-      if (
-        result.target.kind === "item" &&
-        result.target.delivery === "inventory"
-      )
+      if (result.target.kind === "item" && given(result.target.delivery))
         ids.add(result.target.itemId);
     for (const id of ids) {
       if (onlyForQuest(model, method, id)) continue;
       const quantity = method.outputs.find(
-        (o) => o.item_id === id && !o.withheld && o.delivery === "inventory",
+        (o) => o.item_id === id && !o.withheld && given(o.delivery),
       )?.quantity;
       drops.push({
         ...itemFields(model, id),
@@ -1459,7 +1457,7 @@ export async function loadQuestPopupDetailsBatch(
       }
     const objectives = objectivesByQuest.get(questId) ?? [];
     const npcs = npcsByQuest.get(questId) ?? [];
-    if (quest.is_find_npc_quest)
+    if (NPC_VISIT_VERBS[String(quest.display_type)])
       for (const npc of npcs.filter((npc) => npc.isTurnIn))
         objectives.push({
           type: "find",

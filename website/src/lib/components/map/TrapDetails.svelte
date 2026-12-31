@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { TrapMapEntity } from "#lib/types/map.ts";
   import { formatTrapArea } from "#lib/utils/trapArea.ts";
+  import { formatNumber } from "#lib/utils/format.ts";
   let {
     trap,
   }: {
@@ -15,6 +16,23 @@
       {trap.effectSkillName}
     </a>
   </div>
+{/if}
+{#if trap.damage.damage_per_second !== null}
+  <div class="flex justify-between gap-4">
+    <span class="text-muted-foreground">Damage</span>
+    <span class="text-right">
+      {formatNumber(trap.damage.damage_per_second)}
+      {trap.damage.damage_type} per second
+    </span>
+  </div>
+  {#if trap.damage.companion_damage_per_second !== null}
+    <div class="flex justify-between gap-4">
+      <span class="text-muted-foreground">Mercenaries and Companions</span>
+      <span class="text-right">
+        {formatNumber(trap.damage.companion_damage_per_second)} per second
+      </span>
+    </div>
+  {/if}
 {/if}
 {#if trap.teleportZoneId && trap.teleportZoneName}
   <div class="flex justify-between gap-4">

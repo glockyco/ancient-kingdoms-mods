@@ -13,7 +13,7 @@ public sealed class ProgressionRowsTests
     };
 
     [Fact]
-    public void LevelCapBudgetsMatchEngineAwards()
+    public void CapsAndVeteranAwardsMatchTheEngine()
     {
         var progression = ProgressionRows.Create(50, 200, Classes);
 
@@ -21,9 +21,6 @@ public sealed class ProgressionRowsTests
         Assert.Equal(200, progression.max_veteran_points);
         Assert.Equal(1, progression.attribute_points_per_veteran);
         Assert.Equal(1, progression.veteran_skill_points_per_veteran);
-        var cap = Assert.Single(progression.level_budgets, row => row.level == 50);
-        Assert.Equal(49, cap.normal_skill_points);
-        Assert.Equal(49, cap.attribute_points);
     }
 
     [Fact]

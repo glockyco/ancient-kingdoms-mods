@@ -25,7 +25,7 @@ export interface HomeCounts {
 
 export const HOME_COUNTS: HomeCounts = {
   items: 1974,
-  monsters: 386,
+  monsters: 388,
   npcs: 239,
   classes: 9,
   skills: 879,
@@ -36,7 +36,7 @@ export const HOME_COUNTS: HomeCounts = {
   altars: 7,
   achievements: 38,
   professions: 13,
-  gatheringResources: 49,
+  gatheringResources: 32,
   recipes: 208,
   chests: 133,
   traps: 110,

@@ -113,6 +113,18 @@ describe("skill damage calculations", () => {
       expect(resultNumbers(calculation, values)[0]).toBe(expected);
     },
   );
+  test("a lone target takes every projectile of a frontal volley", () => {
+    expect(
+      resultNumbers(
+        damage("magic_spell", player("druid"), {
+          skill_type: "frontal_projectiles",
+          damage: { base_value: 750, bonus_per_level: 0 },
+          number_projectiles: 3,
+        }),
+        { magicDamage: 200 },
+      ),
+    ).toEqual([950, 2850, 3]);
+  });
   test("the ordinary auto-attack calculator exposes only the physical handler's inputs", () => {
     const calculation = damage("rogue_melee", player("rogue"), {
       followup_default_attack: true,

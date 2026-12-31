@@ -40,6 +40,15 @@
     <!-- Source: server-scripts/AreaDamageSkill.cs:Apply — projectile skills launch a separate projectile at each selected target. -->
     <p class="text-muted-foreground">This area skill fires projectiles.</p>
   {/if}
+  {#if skill.number_projectiles > 1}
+    <!-- Source: server-scripts/FrontalProjectilesSkill.cs:Apply; ProjectileSkillEffect.cs:FixedUpdate — up to numberProjectiles targets get one projectile each, random ones among them fill the count up, and each projectile calls DealDamageAt on its own. -->
+    <p class="text-muted-foreground">
+      This skill fires {skill.number_projectiles} projectiles, and each deals the
+      full damage. With fewer targets in front, the spare projectiles hit random ones
+      among them again, so a single target takes all {skill.number_projectiles}.
+      Each projectile can be avoided on its own.
+    </p>
+  {/if}
   {#each damageBlocks as block (block.key)}
     <div class="space-y-2">
       <h4 class="font-medium text-muted-foreground">

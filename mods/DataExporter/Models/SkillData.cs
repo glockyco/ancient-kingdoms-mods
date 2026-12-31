@@ -53,8 +53,6 @@ public class SkillData
 
     // Behavior flags
     public bool learn_default { get; set; }
-    public bool show_cast_bar { get; set; }
-    public bool cancel_cast_if_target_died { get; set; }
     public bool allow_dungeon { get; set; }
     public bool is_spell { get; set; }
     public bool is_veteran { get; set; }
@@ -154,12 +152,30 @@ public class SkillData
     /// <summary>Damage pulses of a channeled skill; zero for a skill that is not channeled.</summary>
     public int channel_pulses { get; set; }
 
+    // === FrontalProjectilesSkill fields ===
+    /// <summary>
+    /// Projectiles in one cast; zero for any other skill. Each flies at a different target, and those left over
+    /// pick a random one of the targets.
+    /// Source: server-scripts/FrontalProjectilesSkill.cs:Apply
+    /// </summary>
+    public int number_projectiles { get; set; }
+
     // === TargetBuffSkill fields (when skill_type = target_buff or target_debuff) ===
     public bool can_buff_self { get; set; }
     public bool can_buff_others { get; set; }
     public bool is_double_exp_spell { get; set; }
     public bool also_buff_active_pet { get; set; }
     public bool is_toggle_stance { get; set; }
+    /// <summary>
+    /// The skill moves the caster's living mercenaries to the caster and applies no buff.
+    /// Source: server-scripts/TargetBuffSkill.cs:TryApplyBuff
+    /// </summary>
+    public bool is_call_heroes { get; set; }
+    /// <summary>
+    /// The skill asks a target in the caster's zone to confirm a new bind point and applies no buff.
+    /// Source: server-scripts/TargetBuffSkill.cs:TryApplyBuff
+    /// </summary>
+    public bool is_bind_spell { get; set; }
     public bool is_necromancer_pet_buff { get; set; }
     public bool is_necromancer_reaper_form { get; set; }
 
@@ -199,7 +215,6 @@ public class SkillData
     public LinearStatBonusFloat fear_resist_chance_bonus { get; set; }
     public float fear_resist_chance_bonus_cap { get; set; }
     public bool is_blindness { get; set; }
-    public bool is_avatar_war { get; set; }
     public bool is_only_for_magic_classes { get; set; }
     public bool is_permanent { get; set; }
     public float prob_ignore_cleanse { get; set; }
@@ -273,6 +288,12 @@ public class SkillData
 
     // === PassiveSkill fields (when skill_type = passive) ===
     public bool is_enrage { get; set; }
+    /// <summary>
+    /// A player's Attack Power bonus shrinks with the share of Rage left, and the Spell Power bonus with the
+    /// share of Mana left.
+    /// Source: server-scripts/Combat.cs:damage,magicDamage
+    /// </summary>
+    public bool is_resource_depending { get; set; }
     public int additional_active_bard_songs { get; set; }
     public bool unlimited_active_bard_songs { get; set; }
     public float bard_song_duration_bonus_per_level { get; set; }

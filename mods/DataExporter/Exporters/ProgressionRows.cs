@@ -47,15 +47,6 @@ public static class ProgressionRows
             }
         }
 
-        var levelBudgets = Enumerable.Range(1, maxLevel)
-            .Select(level => new LevelBudgetData
-            {
-                level = level,
-                normal_skill_points = level - 1,
-                attribute_points = level - 1,
-            })
-            .ToArray();
-
         return new ProgressionData
         {
             max_level = maxLevel,
@@ -64,7 +55,6 @@ public static class ProgressionRows
             veteran_skill_points_per_veteran = 1,
             races = RaceStartingAttributes(),
             class_levels = classLevels,
-            level_budgets = levelBudgets,
         };
     }
 

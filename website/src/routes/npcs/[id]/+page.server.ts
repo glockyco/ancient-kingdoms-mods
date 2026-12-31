@@ -371,8 +371,12 @@ export const load: PageServerLoad = async ({
       (npcRaw.gold_required_respawn_dungeon as number) || 0,
 
     // Loot
+    // Source: server-scripts/Npc.cs:OnDeath — gold is Random.Range(lootGoldMin, lootGoldMax), which never returns the maximum.
     gold_min: (npcRaw.gold_min as number) || 0,
-    gold_max: (npcRaw.gold_max as number) || 0,
+    gold_max: Math.max(
+      (npcRaw.gold_min as number) || 0,
+      ((npcRaw.gold_max as number) || 0) - 1,
+    ),
     probability_drop_gold: (npcRaw.probability_drop_gold as number) || 0,
 
     // Messages

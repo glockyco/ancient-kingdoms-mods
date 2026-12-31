@@ -14,6 +14,7 @@ import {
   groupItemSourceSummaries,
   type ItemSourceSummary,
 } from "#lib/server/item-source-summary.ts";
+import { TOOL_CATEGORIES } from "#lib/constants/items.ts";
 
 /**
  * Get all player classes (server-side, for prerendering)
@@ -254,10 +255,10 @@ export async function getClassItemsWithSources(
       ) OR NOT EXISTS (
         SELECT 1 FROM item_class_requirements cr WHERE cr.item_id = i.id
       ))
-      AND i.slot NOT IN ('Shovel', 'Pickaxe')
+      AND i.slot NOT IN (${TOOL_CATEGORIES.map(() => "?").join(", ")})
       AND json_extract(i.stats, '$.is_costume') IS NOT 1
     ORDER BY i.level_required, i.name`,
-    [classId],
+    [classId, ...TOOL_CATEGORIES],
   );
 
   const sourceRows = await getItemSourceSummaries(

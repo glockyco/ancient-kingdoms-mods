@@ -16,6 +16,7 @@ import { skillDescription } from "#lib/server/meta-description.ts";
 import { getEntityImagePaths } from "#lib/server/entity-image-paths.ts";
 import type { PageServerLoad, EntryGenerator } from "./$types";
 import type {
+  SkillHazards,
   SkillDetailView,
   SkillItemSource,
   SkillMonster,
@@ -28,6 +29,7 @@ import { skillEffectInput } from "#lib/skills/skillEffectInput.ts";
 import {
   SKILL_DETAIL_COLUMNS,
   SKILL_DETAIL_JOINS,
+  onlyHazardsApply,
   skillCastersFromRow,
   skillDetailFromRow,
 } from "#lib/skills/skillDetail.ts";
@@ -40,6 +42,8 @@ import {
   kindledMercySeconds,
   resonanceSeconds,
 } from "#lib/skills/paladin-rules.ts";
+import { WILD_STRIKE_SHARE_PER_RANK } from "#lib/calculation/attribute-rules.ts";
+import { isLinearValue } from "#lib/skills/skill-format.ts";
 import { linearAt, requireLinearValue } from "#lib/utils/linear-value.ts";
 import type { EntityVisualAsset } from "#lib/types/visual-assets.ts";
 import { getSkillCategoryKey } from "#lib/utils/skill-category.ts";
@@ -92,6 +96,8 @@ export interface SkillDetailPageData {
   learningRanks: { rank: number; requiredLevel: number; pointCost: number }[];
   usedByPets: SkillPet[];
   appliedByTraps: SkillTrapUsage[];
+  /** The hazards that apply the skill without a resist roll, or null when anything else applies it too. */
+  hazards: SkillHazards | null;
   description: string;
   mechanicsSpec: SkillMechanicsSpec;
   attackPowerExample: AttackPowerExample | null;
@@ -159,6 +165,43 @@ function loadAttackPowerExample(): AttackPowerExample {
     },
     hits,
   };
+}
+
+// Source: server-scripts/DangerousGround.cs:ActivateDangerousGround; ZoneTrigger.cs:ActiveEnviromentHazard; Skills.cs:TryAddOrRefreshBuff — dangerous ground and zone hazards add the debuff directly, and none of the three rolls a resist.
+// Source: server-scripts/Trap.cs:OnTriggerEnter2D; WallTrap.cs:ActivateTrap,GetResistChance — disarmable traps and wall traps roll the matching resist first.
+/** The dangerous ground and the zones that apply a skill, or null when none does. */
+function loadHazards(skillId: string): SkillHazards | null {
+  const ground = query<{
+    affects: SkillHazards["ground"][number]["affects"];
+    other_id: string | null;
+    other_name: string | null;
+  }>(
+    `SELECT DISTINCT
+       CASE WHEN t.companion_effect_skill_id IS NULL THEN 'everyone'
+         WHEN t.effect_skill_id = ? THEN 'player' ELSE 'companions' END AS affects,
+       other.id AS other_id, other.name AS other_name
+     FROM traps t
+     LEFT JOIN skills other ON other.id = CASE WHEN t.effect_skill_id = ?
+       THEN t.companion_effect_skill_id ELSE t.effect_skill_id END
+     WHERE t.type = 'dangerous_ground'
+       AND ? IN (t.effect_skill_id, t.companion_effect_skill_id)
+     ORDER BY affects, other_name`,
+    [skillId, skillId, skillId],
+  ).map(({ affects, other_id, other_name }) => ({
+    affects,
+    other:
+      other_id !== null && other_name !== null
+        ? { id: other_id, name: other_name }
+        : null,
+  }));
+  const zones = query<SkillHazards["zones"][number]>(
+    `SELECT DISTINCT z.id, z.name, zt.hazard_threshold AS threshold
+     FROM zone_triggers zt JOIN zones z ON z.zone_id = zt.zone_id
+     WHERE zt.environment_hazard_skill_id = ?
+     ORDER BY z.name, threshold`,
+    [skillId],
+  );
+  return ground.length + zones.length > 0 ? { ground, zones } : null;
 }
 
 function roundTooltipInteger(value: number): number {
@@ -264,10 +307,13 @@ export function _fillSkillTooltip(skill: SkillDetailView): string {
     PETLEVEL: "1",
   };
   for (const [field, value] of Object.entries(skill)) {
-    if (value && typeof value === "object" && "base_value" in value) {
-      const token = field.replaceAll("_", "").toUpperCase();
-      if (!tokens.has(token)) continue;
-      let number = value.base_value as number;
+    const token = field.replaceAll("_", "").toUpperCase();
+    if (!tokens.has(token)) continue;
+    if (value === null) {
+      // A rank-scaled value that is zero at every rank is stored as null, and the game prints its 0.
+      values[token] = "0";
+    } else if (isLinearValue(value)) {
+      let number = value.base_value;
       if (field === "energy_cost")
         number = rageCost(number, skill.energy_cost_reduction);
       if (tooltipPercentFields[field]) number *= 100;
@@ -327,6 +373,15 @@ export function _fillSkillTooltip(skill: SkillDetailView): string {
     ),
     CADENCEDAMAGE: values.DAMAGE,
     CADENCEHEAL: values.HEALSHEALTH,
+    // Source: server-scripts/BuffSkill.cs:ReplaceWildStrikeToolTip — the token holds the auto attack's bonus at the skill's rank in percent.
+    WILDSTRIKEDAMAGEBONUS: formatNumber(WILD_STRIKE_SHARE_PER_RANK * 100),
+    // Source: server-scripts/BardVirtuositySkill.cs:ToolTip — the bonus per extra song in percent, with at most two decimals.
+    DAMAGEPERCENTPERSONG: formatNumber(
+      skill.additional_damage_percent_per_song * 100,
+      { decimals: 2 },
+    ),
+    // Source: server-scripts/ChanneledTargetDamageSkill.cs:ToolTip — the token holds channelPulses.
+    CHANNELPULSES: formatNumber(skill.channel_pulses),
   });
   Object.assign(values, paladinTooltipValues(skill));
   // Source: server-scripts/ChanneledTargetDamageSkill.cs:ChannelDamage,ChannelDamageToolTip — channel damage includes the damage multiplier before player bonuses.
@@ -356,14 +411,13 @@ export function _fillSkillTooltip(skill: SkillDetailView): string {
     values.HEALTHCOSTPERCENT += "%";
     values.HEALINGPERCENT += "%";
   }
-  text = text.replace(
-    /\{([A-Z0-9_]+)\}/g,
-    (token, name: string) => values[name] ?? token,
-  );
-  return text
-    .split("\n")
-    .filter((line) => !/\{[^{}]+\}/.test(line))
-    .join("\n");
+  return text.replace(/\{([^{}]+)\}/g, (token, name: string) => {
+    const value = values[name];
+    if (value === undefined) {
+      throw new Error(`Skill ${skill.id}: no value for tooltip token ${token}`);
+    }
+    return value;
+  });
 }
 
 export const load: PageServerLoad = async ({
@@ -590,7 +644,7 @@ export const load: PageServerLoad = async ({
       COUNT(*) as trap_count
     FROM traps t
     JOIN zones z ON z.id = t.zone_id
-    WHERE t.effect_skill_id = ?
+    WHERE ? IN (t.effect_skill_id, t.companion_effect_skill_id)
     GROUP BY t.type, z.id, z.name
     ORDER BY z.name, t.type`,
     [params.id],
@@ -730,6 +784,7 @@ export const load: PageServerLoad = async ({
     learningRanks,
     usedByPets,
     appliedByTraps,
+    hazards: onlyHazardsApply(skill, casters) ? loadHazards(params.id) : null,
     description,
     visualAsset,
     mechanicsSpec: skillMechanicsSpec(skill, casters),

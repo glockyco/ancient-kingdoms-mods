@@ -6,6 +6,11 @@ import { loadChambersOverview } from "#lib/queries/chambers.server.ts";
 import { error } from "@sveltejs/kit";
 import { loadZoneHazards } from "#lib/server/zone-hazards.ts";
 import { loadZoneGates } from "./zone-gates.server.ts";
+import { loadAncientsTrial } from "./ancients-trial.server.ts";
+import {
+  TRAP_DAMAGE_COLUMNS,
+  TRAP_DAMAGE_JOIN,
+} from "#lib/queries/traps.server.ts";
 import type {
   ZoneDetailData,
   ZoneMonster,
@@ -371,9 +376,11 @@ async function readZoneDetail(id: string): Promise<ZoneDetailData> {
       tz.name as teleport_zone_name,
       t.fire_interval,
       t.position_x,
-      t.position_y
+      t.position_y,
+      ${TRAP_DAMAGE_COLUMNS}
     FROM traps t
     LEFT JOIN skills s ON s.id = t.effect_skill_id
+    ${TRAP_DAMAGE_JOIN}
     LEFT JOIN zones tz ON tz.id = t.teleport_zone_id
     WHERE t.zone_id = ?
     ORDER BY t.type, t.name
@@ -434,6 +441,8 @@ async function readZoneDetail(id: string): Promise<ZoneDetailData> {
   const bossCount = monsters.filter((m) => m.is_boss).length;
   const eliteCount = monsters.filter((m) => m.is_elite && !m.is_boss).length;
 
+  const trial = loadAncientsTrial(db, zone.id);
+  const trialMonsters = trial?.waves.flatMap((wave) => wave.monsters) ?? [];
   const description = zoneDescription(
     {
       name: zone.name,
@@ -444,6 +453,11 @@ async function readZoneDetail(id: string): Promise<ZoneDetailData> {
       boss_names: monsters
         .filter((monster) => monster.is_boss)
         .map((monster) => monster.name),
+      trial: trial && {
+        waves: trial.waves.length,
+        level_min: Math.min(...trialMonsters.map((m) => m.level_min)),
+        level_max: Math.max(...trialMonsters.map((m) => m.level_max)),
+      },
     },
     {
       boss_count: bossCount,
@@ -492,6 +506,7 @@ async function readZoneDetail(id: string): Promise<ZoneDetailData> {
     chests,
     traps,
     altars,
+    trial,
     gates: loadZoneGates(db, zone.id),
     fatecharm: loadFatecharm(db, zone.id),
     stations: loadStations(db, zone.id),

@@ -149,6 +149,7 @@ public class TrapExporter : BaseExporter
                 ),
                 type = "dangerous_ground",
                 effect_skill_id = ground.effectTrap != null ? SanitizeId(ground.effectTrap.name) : null,
+                companion_effect_skill_id = ground.effectTrapReduced != null ? SanitizeId(ground.effectTrapReduced.name) : null,
                 has_teleport = hasTeleport,
                 teleport_zone_id = teleportZoneId,
                 teleport_orientation = teleportOrientation,

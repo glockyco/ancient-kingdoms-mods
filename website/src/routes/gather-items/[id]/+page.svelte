@@ -19,7 +19,12 @@
   import MechanicsLink from "#lib/components/MechanicsLink.svelte";
   import ObtainabilityTree from "#lib/components/ObtainabilityTree.svelte";
   import { calculateMethodProbabilities } from "#lib/acquisition/rules.ts";
-  import { gatheringPercent } from "#lib/utils/gathering-odds.ts";
+  import {
+    gatheringPercent,
+    minimumSkill,
+    skillNeed,
+    type GatheringSkill,
+  } from "#lib/utils/gathering-odds.ts";
   import { commonItemProbability } from "#lib/utils/primary-rewards.ts";
   import type {
     GatheringResourceDrop,
@@ -129,7 +134,21 @@
   // Derive display values
   const resourceType = $derived(getResourceType(resource));
 
-  let skillLevel = $state(0);
+  function gatheringSkill(of: typeof resource): GatheringSkill | null {
+    if (of.is_plant) return "herbalism";
+    if (of.is_mineral) return "mining";
+    return of.is_fishing_spot ? "fishing" : null;
+  }
+  const skill = $derived(gatheringSkill(resource));
+
+  // The slider starts where the page's resource first accepts an attempt with
+  // the tool the page starts with.
+  let skillLevel = $derived.by(() => {
+    const first = gatheringSkill(data.resource);
+    return first
+      ? minimumSkill(first, data.resource.level, data.rods[0]?.quality)
+      : 0;
+  });
   let pickaxeQuality = $state(0);
   // Source: server-scripts/Utils.cs:GetSuccessProbMining — a pickaxe's miningSuccessBonus adds to the chance.
   const pickaxeBonus = $derived(
@@ -186,17 +205,16 @@
     return 0;
   });
 
-  // Source: server-scripts/GatherItem.cs:OnInteractServer,OnInteractFishServer — the game refuses attempts below these success floors.
-  const attemptFloor = $derived(
-    resource.is_plant
-      ? PROFESSION_MECHANICS.herbalism.success.floor
-      : resource.is_mineral
-        ? PROFESSION_MECHANICS.mining.success.floor
-        : resource.is_fishing_spot
-          ? PROFESSION_MECHANICS.fishing.success.floor
-          : 0,
+  const toolQuality = $derived(
+    resource.is_fishing_spot ? selectedRodQuality : pickaxeQuality,
   );
-  const canAttempt = $derived(successChance >= attemptFloor * 100);
+  const requiredSkill = $derived(
+    skill ? minimumSkill(skill, resource.level, toolQuality, pickaxeBonus) : 0,
+  );
+  const canAttempt = $derived(skillLevel >= requiredSkill);
+  const need = $derived(
+    skill ? skillNeed(skill, requiredSkill, toolQuality) : "",
+  );
 
   const effortless = $derived.by(() => {
     if (resource.is_radiant_spark) return false;
@@ -430,7 +448,7 @@
     <span class="ml-auto">
       {canAttempt
         ? gatheringPercent(getDisplayedDropChance(row.original))
-        : "Blocked"}
+        : "0.0%"}
     </span>
   {:else if cell.column.id === "reward"}
     <span class="ml-auto">
@@ -652,11 +670,7 @@
                 {#if canAttempt}
                   {successChance.toFixed(0)}%
                 {:else}
-                  <span class="text-sm">
-                    Cannot attempt yet. Need at least {(
-                      attemptFloor * 100
-                    ).toFixed(0)}% success.
-                  </span>
+                  <span class="text-sm">{need}</span>
                 {/if}
               </div>
             </div>
@@ -845,9 +859,12 @@
                       "attempt",
                     ),
                   ) + " per attempt"
-                : "Cannot attempt yet"} ·
+                : need} ·
               {gatheringPercent(rewardChance(resource.item_reward_id))} on success
             </p>
+          {/if}
+          {#if data.questRewardOdds}
+            <p class="mt-1 text-sm">{data.questRewardOdds}</p>
           {/if}
         </div>
       {/if}

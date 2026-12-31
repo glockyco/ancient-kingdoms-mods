@@ -45,7 +45,6 @@ public static class StatCatalog
 {
     private static StatFieldData Item(string field, string modifier = "flat") => new("item", field, modifier);
     private static StatFieldData Skill(string field, string modifier = "flat") => new("skill", field, modifier);
-    private static StatFieldData Class(string field, string curve = null, string modifier = "flat") => new("class", field, modifier, curve);
     private static StatFieldData Pet(string field, string curve = null, string modifier = "flat") => new("pet", field, modifier, curve);
 
     // Source: server-scripts/ScriptableItem.cs:LocalizedStatLabel — ItemLabel records the input to the game's item label lookup.
@@ -60,7 +59,6 @@ public static class StatCatalog
         new("health", null, "Hit Points", "integer", new[]
         {
             Item(nameof(ItemStats.health_bonus)), Skill(nameof(SkillData.health_max_bonus)), Skill(nameof(SkillData.health_max_percent_bonus), "percent"),
-            Class(nameof(ClassCombatData.base_health_value), "base"), Class(nameof(ClassCombatData.base_health_per_level), "per_level"),
             Pet(nameof(PetData.health_base), "base"), Pet(nameof(PetData.health_per_level), "per_level"),
         }, PerPointOf: new[] { new StatPerPointData("constitution", 25) }),
         // Source: server-scripts/Mana.cs:max — Maximum Mana sums the base, flat bonuses and percent bonuses without a clamp.
@@ -68,7 +66,6 @@ public static class StatCatalog
         new("mana", "mana", "Mana", "integer", new[]
         {
             Item(nameof(ItemStats.mana_bonus)), Skill(nameof(SkillData.mana_max_bonus)), Skill(nameof(SkillData.mana_max_percent_bonus), "percent"),
-            Class(nameof(ClassCombatData.base_mana_value), "base"), Class(nameof(ClassCombatData.base_mana_per_level), "per_level"),
             Pet(nameof(PetData.mana)), Pet(nameof(PetData.mana_base), "base"), Pet(nameof(PetData.mana_per_level), "per_level"),
         }, PerPointOf: new[] { new StatPerPointData("intelligence", 20) }),
         // Source: server-scripts/Energy.cs:max — Maximum Rage sums the base and flat bonuses without a clamp.
@@ -76,8 +73,7 @@ public static class StatCatalog
         new("rage", "rage", "Rage", "integer", new[]
         {
             Item(nameof(ItemStats.energy_bonus)), Skill(nameof(SkillData.energy_max_bonus)),
-            Class(nameof(ClassCombatData.base_energy_value), "base"), Class(nameof(ClassCombatData.base_energy_per_level), "per_level"),
-            Pet(nameof(PetData.energy)), Pet(nameof(PetData.energy_base), "base"), Pet(nameof(PetData.energy_per_level), "per_level"),
+            Pet(nameof(PetData.energy)),
         }, PerPointOf: new[] { new StatPerPointData("strength", 10) }),
         new("strength", "strength", "Strength", "integer", new[] { Item(nameof(ItemStats.strength)), Skill(nameof(SkillData.strength_bonus)) }),
         new("constitution", "constitution", "Constitution", "integer", new[] { Item(nameof(ItemStats.constitution)), Skill(nameof(SkillData.constitution_bonus)) }),
@@ -89,35 +85,30 @@ public static class StatCatalog
         new("armor_class", "defense", "AC", "integer", new[]
         {
             Item(nameof(ItemStats.defense)), Skill(nameof(SkillData.defense_bonus)),
-            Class(nameof(ClassCombatData.base_defense_value), "base"), Class(nameof(ClassCombatData.base_defense_per_level), "per_level"),
             Pet(nameof(PetData.defense)), Pet(nameof(PetData.defense_base), "base"), Pet(nameof(PetData.defense_per_level), "per_level"),
         }, Min: 0),
         // Source: server-scripts/Combat.cs:magicResist — Magic Resist has a minimum of zero and no maximum.
         new("magic_resist", "magic_resist", "Magic Resist", "integer", new[]
         {
             Item(nameof(ItemStats.magic_resist)), Skill(nameof(SkillData.magic_resist_bonus)),
-            Class(nameof(ClassCombatData.base_magic_resist_value), "base"), Class(nameof(ClassCombatData.base_magic_resist_per_level), "per_level"),
             Pet(nameof(PetData.magic_resist)), Pet(nameof(PetData.magic_resist_base), "base"), Pet(nameof(PetData.magic_resist_per_level), "per_level"),
         }, Min: 0),
         // Source: server-scripts/Combat.cs:fireResist — Fire Resist has a minimum of zero and no maximum.
         new("fire_resist", "fire_resist", "Fire Resist", "integer", new[]
         {
             Item(nameof(ItemStats.fire_resist)), Skill(nameof(SkillData.fire_resist_bonus)),
-            Class(nameof(ClassCombatData.base_fire_resist_value), "base"), Class(nameof(ClassCombatData.base_fire_resist_per_level), "per_level"),
             Pet(nameof(PetData.fire_resist)), Pet(nameof(PetData.fire_resist_base), "base"), Pet(nameof(PetData.fire_resist_per_level), "per_level"),
         }, Min: 0),
         // Source: server-scripts/Combat.cs:coldResist — Cold Resist has a minimum of zero and no maximum.
         new("cold_resist", "cold_resist", "Cold Resist", "integer", new[]
         {
             Item(nameof(ItemStats.cold_resist)), Skill(nameof(SkillData.cold_resist_bonus)),
-            Class(nameof(ClassCombatData.base_cold_resist_value), "base"), Class(nameof(ClassCombatData.base_cold_resist_per_level), "per_level"),
             Pet(nameof(PetData.cold_resist)), Pet(nameof(PetData.cold_resist_base), "base"), Pet(nameof(PetData.cold_resist_per_level), "per_level"),
         }, Min: 0),
         // Source: server-scripts/Combat.cs:diseaseResist — Disease Resist has a minimum of zero and no maximum.
         new("disease_resist", "disease_resist", "Disease Resist", "integer", new[]
         {
             Item(nameof(ItemStats.disease_resist)), Skill(nameof(SkillData.disease_resist_bonus)),
-            Class(nameof(ClassCombatData.base_disease_resist_value), "base"), Class(nameof(ClassCombatData.base_disease_resist_per_level), "per_level"),
             Pet(nameof(PetData.disease_resist)), Pet(nameof(PetData.disease_resist_base), "base"), Pet(nameof(PetData.disease_resist_per_level), "per_level"),
         }, Min: 0),
         // Source: server-scripts/Combat.cs:poisonResist — Poison Resist has a minimum of zero and no maximum.
@@ -125,7 +116,6 @@ public static class StatCatalog
         new("poison_resist", "poison_resist", "Poison Resist", "integer", new[]
         {
             Item(nameof(ItemStats.poison_resist)), Skill(nameof(SkillData.poison_resist_bonus)),
-            Class(nameof(ClassCombatData.base_poison_resist_value), "base"), Class(nameof(ClassCombatData.base_poison_resist_per_level), "per_level"),
             Pet(nameof(PetData.poison_resist)), Pet(nameof(PetData.poison_resist_base), "base"), Pet(nameof(PetData.poison_resist_per_level), "per_level"),
         }, Min: 0, PerPointOf: new[] { new StatPerPointData("constitution", 0.25) }),
         // Source: server-scripts/Combat.cs:damage — Attack Power has a minimum of zero and no maximum.
@@ -133,7 +123,6 @@ public static class StatCatalog
         new("attack_power", "attack_power", "Attack Power", "integer", new[]
         {
             Item(nameof(ItemStats.damage)), Skill(nameof(SkillData.damage_bonus)), Skill(nameof(SkillData.damage_percent_bonus), "percent"),
-            Class(nameof(ClassCombatData.base_damage_value), "base"), Class(nameof(ClassCombatData.base_damage_per_level), "per_level"),
             Pet(nameof(PetData.damage)), Pet(nameof(PetData.damage_base), "base"), Pet(nameof(PetData.damage_per_level), "per_level"),
         }, Min: 0, PerPointOf: new[] { new StatPerPointData("strength", 1) }),
         // Source: server-scripts/Combat.cs:magicDamage — Spell Power has a minimum of zero and no maximum.
@@ -141,7 +130,6 @@ public static class StatCatalog
         new("spell_power", "spell_power", "Spell Power", "integer", new[]
         {
             Item(nameof(ItemStats.magic_damage)), Skill(nameof(SkillData.magic_damage_bonus)), Skill(nameof(SkillData.magic_damage_percent_bonus), "percent"),
-            Class(nameof(ClassCombatData.base_magic_damage_value), "base"), Class(nameof(ClassCombatData.base_magic_damage_per_level), "per_level"),
             Pet(nameof(PetData.magic_damage)), Pet(nameof(PetData.magic_damage_base), "base"), Pet(nameof(PetData.magic_damage_per_level), "per_level"),
         }, Min: 0, PerPointOf: new[] { new StatPerPointData("intelligence", 1.5) }),
         // Source: server-scripts/Combat.cs:haste — Haste clamps to [-0.8, 0.8].
@@ -153,7 +141,6 @@ public static class StatCatalog
         new("critical_chance", "critical_strike", "Critical Chance", "percent", new[]
         {
             Item(nameof(ItemStats.critical_chance)), Skill(nameof(SkillData.critical_chance_bonus)),
-            Class(nameof(ClassCombatData.base_critical_chance_value), "base"), Class(nameof(ClassCombatData.base_critical_chance_per_level), "per_level"),
             Pet(nameof(PetData.critical_chance)), Pet(nameof(PetData.critical_chance_base), "base"), Pet(nameof(PetData.critical_chance_per_level), "per_level"),
         }, Min: 0, Max: 0.7, PerPointOf: new[] { new StatPerPointData("dexterity", 0.0003) }),
         // Source: server-scripts/Combat.cs:blockChance — Block Chance adds 0.0001 per Armor Class point and clamps to [0, 0.8].
@@ -161,7 +148,6 @@ public static class StatCatalog
         new("block_chance", "block_chance", "Block Chance", "percent", new[]
         {
             Item(nameof(ItemStats.block_chance)), Skill(nameof(SkillData.block_chance_bonus)),
-            Class(nameof(ClassCombatData.base_block_chance_value), "base"), Class(nameof(ClassCombatData.base_block_chance_per_level), "per_level"),
             Pet(nameof(PetData.block_chance)), Pet(nameof(PetData.block_chance_base), "base"), Pet(nameof(PetData.block_chance_per_level), "per_level"),
         }, Min: 0, Max: 0.8, PerPointOf: new[] { new StatPerPointData("armor_class", 0.0001), new StatPerPointData("constitution", 0.0003) }),
         // Source: server-scripts/Health.cs:recoveryRate — Health Regeneration adds recovery bonuses without a clamp.
@@ -177,21 +163,18 @@ public static class StatCatalog
         {
             Item(nameof(ItemStats.mana_regen_bonus), "per_second"), Skill(nameof(SkillData.mana_per_second_bonus), "per_second"),
             Skill(nameof(SkillData.mana_percent_per_second_bonus), "percent_of_max_per_second"),
-            Class(nameof(ClassCombatData.base_mana_recovery_rate), modifier: "per_second"), Pet(nameof(PetData.base_mana_recovery_rate), modifier: "per_second"),
         }, PoolId: "mana"),
         // Source: server-scripts/Energy.cs:recoveryRate — Rage Regeneration adds recovery bonuses without a clamp.
         // Source: server-scripts/Skills.cs:GetEnergyRecoveryBonus — Percent Rage Regeneration uses maximum Rage.
         new("rage_regen", "rage_regen", null, "decimal", new[]
         {
             Skill(nameof(SkillData.energy_per_second_bonus), "per_second"), Skill(nameof(SkillData.energy_percent_per_second_bonus), "percent_of_max_per_second"),
-            Class(nameof(ClassCombatData.base_energy_recovery_rate), modifier: "per_second"), Pet(nameof(PetData.base_energy_recovery_rate), modifier: "per_second"),
         }, PoolId: "rage"),
         // Source: server-scripts/Combat.cs:accuracy — Accuracy clamps to [-0.5, 1].
         // Source: server-scripts/Dexterity.cs:GetAccuracyBonus — Each Dexterity point adds 0.0005 Accuracy.
         new("accuracy", "accuracy", "Accuracy", "percent", new[]
         {
             Item(nameof(ItemStats.accuracy)), Skill(nameof(SkillData.accuracy_bonus)),
-            Class(nameof(ClassCombatData.base_accuracy_value), "base"), Class(nameof(ClassCombatData.base_accuracy_per_level), "per_level"),
             Pet(nameof(PetData.accuracy)), Pet(nameof(PetData.accuracy_base), "base"), Pet(nameof(PetData.accuracy_per_level), "per_level"),
         }, Min: -0.5, Max: 1, PerPointOf: new[] { new StatPerPointData("dexterity", 0.0005) }),
         // Source: server-scripts/Combat.cs:criticalResist — Critical Resist clamps to [0, 1].
@@ -271,6 +254,7 @@ public static class StatCatalog
         new("skill", nameof(SkillData.paladin_sacrifice_share), "Share of an ally's damage the Paladin takes"),
         new("skill", nameof(SkillData.paladin_devotion_bonus), "Bonus to another Paladin skill"),
         new("skill", nameof(SkillData.channel_pulses), "Channel damage pulse count"),
+        new("skill", nameof(SkillData.number_projectiles), "Projectiles in one cast"),
         new("skill", nameof(SkillData.duration_base), "Buff duration, not a stat curve"),
         new("skill", nameof(SkillData.duration_per_level), "Buff duration scaling, not a stat curve"),
         new("skill", nameof(SkillData.max_rank_duration_bonus), "Buff duration added at the highest rank"),
@@ -298,7 +282,7 @@ public static class StatCatalog
     private static readonly IReadOnlyDictionary<string, Type> ModelTypes = new Dictionary<string, Type>
     {
         ["item"] = typeof(ItemStats), ["skill"] = typeof(SkillData),
-        ["class"] = typeof(ClassCombatData), ["pet"] = typeof(PetData),
+        ["pet"] = typeof(PetData),
     };
 
     public static void Validate() => Validate(Stats, NonStatFields);

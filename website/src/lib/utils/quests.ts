@@ -34,6 +34,7 @@ export type QuestDisplayType =
   | "Deliver"
   | "Have"
   | "Find"
+  | "Talk"
   | "Discover"
   | "Equip"
   | "Brew";
@@ -65,9 +66,16 @@ export const QUEST_TYPE_CONFIG: Record<QuestDisplayType, QuestTypeConfig> = {
   Deliver: { type: "Deliver", topic: "deliver" },
   Have: { type: "Have", topic: "inventory" },
   Find: { type: "Find", topic: "find" },
+  Talk: { type: "Talk", topic: "dialogue" },
   Discover: { type: "Discover", topic: "explore" },
   Equip: { type: "Equip", topic: "equipment" },
   Brew: { type: "Brew", topic: "alchemy" },
+};
+
+/** The verb before the completing NPC, for the types whose own objective is to reach that NPC. */
+export const NPC_VISIT_VERBS: Partial<Record<string, string>> = {
+  Find: "Find",
+  Talk: "Talk to",
 };
 
 /**

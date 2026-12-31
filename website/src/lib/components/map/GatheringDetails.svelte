@@ -4,7 +4,12 @@
   import { loadGatheringPopupDetails } from "#lib/queries/popup.ts";
   import MapItemLink from "./MapItemLink.svelte";
   import DeferredDetails from "./DeferredDetails.svelte";
-  import { gatheringLabel, gatheringRange } from "#lib/utils/gathering-odds.ts";
+  import {
+    gatheringLabel,
+    gatheringRange,
+    minimumSkill,
+    skillNeed,
+  } from "#lib/utils/gathering-odds.ts";
   import { FISHING_RANGE_ASSUMPTIONS } from "#lib/utils/fishing.ts";
   import {
     formatGatheringRespawn,
@@ -50,10 +55,14 @@
       </div>
     {/if}
     {#if gathering.type === "gathering_fish"}
+      {@const skill = minimumSkill("fishing", gathering.level)}
       <div class="flex justify-between">
         <span class="text-muted-foreground">Tool</span>
         <span>Any Fishing Rod</span>
       </div>
+      {#if skill > 0}
+        <p class="text-muted-foreground">{skillNeed("fishing", skill)}</p>
+      {/if}
     {:else}
       {#if gathering.toolRequiredName && gathering.toolRequiredId}
         <div class="flex justify-between">

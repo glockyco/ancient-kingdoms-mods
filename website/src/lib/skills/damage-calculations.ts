@@ -349,7 +349,14 @@ export function damageCalculation(
     ? skill.channel_pulses
     : 0;
   const channeled = pulses > 1;
-  const totalName = channeled ? "Total Damage" : "Starting Damage";
+  // Source: server-scripts/FrontalProjectilesSkill.cs:Apply; ProjectileSkillEffect.cs:FixedUpdate — targets repeat until numberProjectiles is reached, and each projectile deals the full damage as a hit of its own.
+  const projectiles = skill.number_projectiles;
+  const volley = projectiles > 1;
+  const totalName = channeled
+    ? "Total Damage"
+    : volley
+      ? "Damage per Projectile"
+      : "Starting Damage";
   const inputs = casterInputs(
     [
       ...casterRankInputs(skill.max_level, mercenary),
@@ -469,6 +476,14 @@ export function damageCalculation(
           },
         ]
       : []),
+    ...(volley
+      ? [
+          {
+            name: "Damage to a Single Target",
+            expression: `${totalName} × ${projectiles}`,
+          },
+        ]
+      : []),
     ...(channeled
       ? [
           {
@@ -572,6 +587,11 @@ export function damageCalculation(
           : !flatOnly && operationCount > 1
             ? [`${totalName}: ${numberArithmetic} = ${number(result)}`]
             : []),
+        ...(volley
+          ? [
+              `Damage to a Single Target: ${number(result)} × ${projectiles} = ${number(result * projectiles)}`,
+            ]
+          : []),
         ...(channeled
           ? [
               extra > 0
@@ -595,7 +615,9 @@ export function damageCalculation(
           : inputs.map((input) => describeInput(input, values[input.key])),
         result: channeled
           ? `Pulses deal ${pulseDamage.slice(0, -1).join(", ")} and ${pulseDamage.at(-1)} starting damage`
-          : `${number(result)} starting damage`,
+          : volley
+            ? `${number(result)} starting damage per projectile, or ${number(result * projectiles)} when a single target takes all ${projectiles}`
+            : `${number(result)} starting damage`,
         working,
       };
     },

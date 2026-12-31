@@ -15,6 +15,7 @@ import type {
   DamageType,
   LinearValue,
   PaladinAuraKind,
+  SkillDetailView,
 } from "#lib/types/skills.ts";
 import { ATTRIBUTE_RATES } from "#lib/calculation/attribute-rules.ts";
 import { iround, multiplyF32 } from "#lib/calculation/unity-math.ts";
@@ -46,195 +47,28 @@ export interface SkillEffectFormatOptions {
 }
 
 /**
- * Everything formatSkillEffect reads. `skillEffectInput` builds it from a
- * skill's detail view and the casters the mechanics cards use, and the
- * Pocket Compendium port builds it from a live skill. An absent field means the
- * skill has no such value.
+ * Everything formatSkillEffect reads: the fields of a skill's detail view, and
+ * what `skillEffectInput` derives from them and from the skill's casters. An
+ * absent field means the skill has no such value.
  */
-export interface Skill {
-  id?: string;
+export interface Skill extends Partial<
+  Omit<SkillDetailView, "skill_type" | "cast_range">
+> {
   skill_type: string;
-  damage_type?: DamageType | null;
-  damage_over_time_type?: DamageType | null;
-  damage_shield_type?: DamageType | null;
-  max_level?: number;
-
-  // Casters and delivery
-  /** Only monsters and NPCs cast the skill, so values are resolved at their fixed rank. */
-  npc_caster_only?: boolean;
-  is_mercenary_skill?: boolean;
-  armor_penetration?: number;
-  mercenary_rank_bonuses?: number[];
-  mercenary_spell_haste_rank_bonuses?: number[];
-  required_weapon_category?: string | null;
   /** Base cast range in yd. */
   cast_range?: number;
-  can_buff_self?: boolean;
-  can_buff_others?: boolean;
-  /** An area damage skill whose hits travel as projectiles. */
-  area_projectile?: boolean;
-  is_only_for_magic_classes?: boolean;
-  is_undead_illusion?: boolean;
+  /** Only monsters and NPCs cast the skill, so values are resolved at their fixed rank. */
+  npc_caster_only?: boolean;
   /** The buff level of the potions that apply the skill, or null when none does. */
   potion_buff_level?: number | null;
   /** Whose kind an unflagged area heal reaches: a player's reaches players, a pet's pets, a monster's monsters. */
   area_heal_caster?: AreaHealCaster;
   /** How the summary's casters' attributes change each listed value, keyed by field. */
   notes?: SummaryNotes;
-
-  // Damage fields
-  damage?: LinearValue | null;
-  damage_percent?: LinearValue | null;
   /** Terms the summary's casters add to or subtract from listed damage. Absent means listed damage only. */
   damage_terms?: DamageTerm[];
   /** Terms a monster caster adds to listed damage, for the monster context. */
   monster_damage_terms?: DamageTerm[];
-  lifetap_percent?: LinearValue | null;
-  knockback_chance?: LinearValue | null;
-  knockback_distance?: number | null;
-  stun_chance?: LinearValue | null;
-  stun_time?: LinearValue | null;
-  fear_chance?: LinearValue | null;
-  fear_time?: LinearValue | null;
-  aggro?: LinearValue | null;
-  is_assassination_skill?: boolean;
-  is_manaburn_skill?: boolean;
-  break_armor_prob?: number;
-
-  // Healing fields
-  heals_health?: LinearValue | null;
-  heals_mana?: LinearValue | null;
-  charmed_damage_percent?: LinearValue | null;
-  is_resurrect_skill?: boolean;
-  is_balance_health?: boolean;
-  health_cost_percent?: LinearValue | null;
-  mana_restored_percent?: LinearValue | null;
-  healing_percent?: LinearValue | null;
-  healing_percent_per_intelligence?: number;
-
-  // Buff/debuff stat fields
-  health_max_bonus?: LinearValue | null;
-  health_max_percent_bonus?: LinearValue | null;
-  mana_max_bonus?: LinearValue | null;
-  mana_max_percent_bonus?: LinearValue | null;
-  energy_max_bonus?: LinearValue | null;
-  defense_bonus?: LinearValue | null;
-  ward_bonus?: LinearValue | null;
-  magic_resist_bonus?: LinearValue | null;
-  poison_resist_bonus?: LinearValue | null;
-  fire_resist_bonus?: LinearValue | null;
-  cold_resist_bonus?: LinearValue | null;
-  disease_resist_bonus?: LinearValue | null;
-  damage_bonus?: LinearValue | null;
-  damage_percent_bonus?: LinearValue | null;
-  magic_damage_bonus?: LinearValue | null;
-  magic_damage_percent_bonus?: LinearValue | null;
-  haste_bonus?: LinearValue | null;
-  spell_haste_bonus?: LinearValue | null;
-  speed_bonus?: LinearValue | null;
-  critical_chance_bonus?: LinearValue | null;
-  critical_resist_bonus?: LinearValue | null;
-  accuracy_bonus?: LinearValue | null;
-  block_chance_bonus?: LinearValue | null;
-  fear_resist_chance_bonus?: LinearValue | null;
-  fear_resist_chance_bonus_cap?: number;
-  damage_shield?: LinearValue | null;
-  cooldown_reduction_percent?: LinearValue | null;
-  heal_on_hit_percent?: LinearValue | null;
-  healing_per_second_bonus?: LinearValue | null;
-  health_percent_per_second_bonus?: LinearValue | null;
-  mana_per_second_bonus?: LinearValue | null;
-  mana_percent_per_second_bonus?: LinearValue | null;
-  energy_per_second_bonus?: LinearValue | null;
-  energy_percent_per_second_bonus?: LinearValue | null;
-  strength_bonus?: LinearValue | null;
-  intelligence_bonus?: LinearValue | null;
-  dexterity_bonus?: LinearValue | null;
-  charisma_bonus?: LinearValue | null;
-  wisdom_bonus?: LinearValue | null;
-  constitution_bonus?: LinearValue | null;
-
-  // Buff duration
-  duration_base?: number;
-  duration_per_level?: number | null;
-  max_rank_duration_bonus?: number;
-  is_permanent?: boolean;
-
-  // Special flags
-  is_double_exp_spell?: boolean;
-  is_invisibility?: boolean;
-  ignores_see_invisibility?: boolean;
-  illusion_race?: string | null;
-  is_mana_shield?: boolean;
-  is_cleanse?: boolean;
-  is_dispel?: boolean;
-  is_teleport?: boolean;
-  is_blindness?: boolean;
-  is_enrage?: boolean;
-  is_bard_song?: boolean;
-  is_bard_charm?: boolean;
-  is_bard_final_cadence?: boolean;
-  is_bard_virtuosity?: boolean;
-  additional_damage_percent_per_song?: number;
-  additional_active_bard_songs?: number;
-  unlimited_active_bard_songs?: boolean;
-  bard_song_duration_bonus_per_level?: number;
-  extra_gather_item_chance?: number;
-  food_and_drink_buff_duration_bonus_per_level?: number;
-  is_pet_skill?: boolean;
-  channel_pulses?: number;
-  also_buff_active_pet?: boolean;
-  is_necromancer_blood_pact?: boolean;
-  is_necromancer_death_bloom?: boolean;
-  is_necromancer_pet_buff?: boolean;
-  is_necromancer_reaper_form?: boolean;
-  is_toggle_stance?: boolean;
-  lifetap_healing_percent_bonus?: LinearValue | null;
-  damage_over_time_execute_bonus?: LinearValue | null;
-
-  // Paladin fields
-  conviction_cost?: number;
-  paladin_aura_kind?: PaladinAuraKind | null;
-  paladin_aura_strength?: LinearValue | null;
-  paladin_aura_percent_per_wisdom?: number;
-  paladin_aura_empower_duration?: number;
-  paladin_undead_damage_bonus?: number;
-  paladin_beacon_healing_percent?: LinearValue | null;
-  paladin_guardian_reduction?: LinearValue | null;
-  paladin_party_reduction?: LinearValue | null;
-  paladin_party_empowered_duration?: number;
-  paladin_empowered_ward_per_wisdom?: number;
-  paladin_afterglow_reduction?: number;
-  paladin_afterglow_hit_limit?: number;
-  paladin_afterglow_hit_limit_per_wisdom?: number;
-  ward_per_attribute?: number;
-  paladin_sacrifice_share?: LinearValue | null;
-  paladin_devotion_bonus?: LinearValue | null;
-
-  // Summon fields
-  summoned_monster_id?: string | null;
-  summoned_monster_name?: string | null;
-  summoned_monster_level?: number | null;
-  summon_count_per_cast?: number | null;
-  max_active_summons?: number | null;
-  pet_name?: string | null;
-  is_familiar?: boolean;
-
-  // AoE properties
-  affects_random_target?: boolean;
-  area_object_size?: number;
-  area_objects_to_spawn?: number;
-
-  // Debuff type flags
-  is_poison_debuff?: boolean;
-  is_fire_debuff?: boolean;
-  is_cold_debuff?: boolean;
-  is_disease_debuff?: boolean;
-  is_melee_debuff?: boolean;
-  is_magic_debuff?: boolean;
-
-  // Cleanse resistance
-  prob_ignore_cleanse?: number;
 }
 
 /** The kind of entity an effect summary's area heal is cast by. */
@@ -481,7 +315,7 @@ function group(expression: string): string {
 }
 
 // Source: server-scripts/TargetDamageSkill.cs:ApplyDamage; TargetProjectileSkill.cs:Apply; FrontalDamageSkill.cs:Apply; AreaDamageSkill.cs:Apply; AreaObjectSpawnSkill.cs:AreaObjectSpawner.ApplyDamageToEntities — handlers add listed damage to their stats, then multiply the sum by a damage percentage above 0 and round.
-// Source: server-scripts/FrontalProjectilesSkill.cs:Apply — frontal projectiles add listed damage without a percentage.
+// Source: server-scripts/FrontalProjectilesSkill.cs:Apply — frontal projectiles add listed damage without a percentage, and targets repeat until numberProjectiles is reached, so a lone one takes every projectile's full damage.
 /**
  * Format damage effects
  */
@@ -496,6 +330,7 @@ function formatDamage(
 
   const multiplier =
     skill.skill_type === "frontal_projectiles" ? null : damagePercent;
+  const projectiles = skill.number_projectiles ?? 0;
   const formattedType = formatDamageType(skill.damage_type);
   const typeLabel = formattedType ? ` ${formattedType}` : "";
 
@@ -515,7 +350,13 @@ function formatDamage(
       multiplier && multiplier.base_value > 0
         ? iround(multiplyF32(combined, multiplier.base_value))
         : combined;
-    return [`${formatNumber(total)}${typeLabel} dmg`];
+    const hit = `${formatNumber(total)}${typeLabel} dmg`;
+    return projectiles > 1
+      ? [
+          `${projectiles} projectiles that each deal ${hit}`,
+          `a single target takes all ${projectiles} (${formatNumber(total * projectiles)} dmg)`,
+        ]
+      : [hit];
   }
 
   // Formula context: name the terms so the multiplier visibly covers them and the listed damage.
@@ -539,8 +380,15 @@ function formatDamage(
       : listed === null
         ? stats
         : addTerm(stats, listed);
-  if (!multiplier)
-    return [qualify(`${combined}${typeLabel} dmg`, notes.damage)];
+  if (!multiplier) {
+    const hit = qualify(`${combined}${typeLabel} dmg`, notes.damage);
+    return projectiles > 1
+      ? [
+          `${projectiles} projectiles that each deal ${hit}`,
+          `a single target takes all ${projectiles}`,
+        ]
+      : [hit];
+  }
   const maxLevel = skill.max_level ?? 1;
   const lapses =
     multiplier.base_value <= 0 ||
@@ -919,6 +767,10 @@ function formatBuffDebuffStats(
   // 4. Offense
   pushValue("damage_bonus", "attack power", true);
   pushPercent("damage_percent_bonus", "attack power", true);
+  // Source: server-scripts/Combat.cs:damage,magicDamage — an isResourceDepending passive multiplies the player's Attack Power bonus by the share of Rage left and the Spell Power bonus by the share of Mana left.
+  if (skill.is_resource_depending && skill.damage_percent_bonus) {
+    parts.push("scaled by current rage (full rage = full bonus)");
+  }
   pushValue("magic_damage_bonus", "spell power", true);
   // Source: server-scripts/Skills.cs:ApplyDamageOverTimeBonuses — an active Reaper Form also multiplies the caster's DoT ticks on others by its spell power bonus.
   pushPercent(
@@ -926,6 +778,10 @@ function formatBuffDebuffStats(
     skill.is_necromancer_reaper_form ? "spell power & DoT dmg" : "spell power",
     true,
   );
+
+  if (skill.is_resource_depending && skill.magic_damage_percent_bonus) {
+    parts.push("scaled by current mana (full mana = full bonus)");
+  }
 
   const lifetapHealing = parseLinearValue(skill.lifetap_healing_percent_bonus);
   // Source: server-scripts/Combat.cs:DealDamageAt — lifetapPercent healing multiplies by 1 + lifetapHealingPercentBonus.Get(buff.level).
@@ -1128,23 +984,16 @@ function formatBuffDebuffStats(
   return parts;
 }
 
+/** The share of the owner's attributes, AC and resists that each Symbiosis rank gives a pet. */
+const SYMBIOSIS_SHARE_PER_RANK = 0.1;
+
 /**
- * Format a skill's effect as a concise summary string
- *
- * @param skill - Skill data to format
- * @param options - Optional resolved monster stats for damage calculation
- * @returns Formatted skill effect string (empty if no effects)
- *
- * Category order: Damage > Healing > CC > Summons > Buffs/Debuffs
+ * Summaries of skills whose effect is in the game's code, by skill id. A value
+ * that the skill's data holds, such as a duration, is read from the skill.
  */
-const HARDCODED_EFFECTS: Record<string, string> = {
+const HARDCODED_EFFECTS: Record<string, string | ((skill: Skill) => string)> = {
   // Source: server-scripts/Combat.cs:DealDamageAt — learned Improved Backstab raises the from-behind bonus from 10% to 25% of the damage.
   improved_backstab: "from-behind bonus dmg 25% instead of 10%",
-  // Source: server-scripts/TargetBuffSkill.cs:TryApplyBuff; Player.cs:UserCode_CmdBindPlayer,UpdateServer_DEAD; TravelItem.cs:Use — binding sets the respawn point that Gate Scroll also returns to, except that a Chambers of Chaos respawn returns to the run's entrance.
-  bind_affinity:
-    "set bind point (respawn & Gate Scroll destination, except Chambers of Chaos respawns)",
-  binding:
-    "set bind point (respawn & Gate Scroll destination, except Chambers of Chaos respawns)",
   // Source: server-scripts/PotionItem.cs:GetBuffLevelWithElixirEndurance — every potion but Bandages applies its buff at 1 + rank, and each buff level adds 60s.
   elixir_endurance: "potion buff duration +60s × rank (not bandages)",
   // Source: server-scripts/Monster.cs:LateUpdate — minimap marks never show in Temple of Valaark or the Chambers of Chaos.
@@ -1153,10 +1002,11 @@ const HARDCODED_EFFECTS: Record<string, string> = {
   // Source: server-scripts/Combat.cs:DealDamageAt,isParry — during the cast, your target's single-target physical hits are blocked and 50% of the damage, rounded and clamped to 1-5,000, is dealt back.
   parry: `while casting, blocks your target's physical melee hits & counters 50% (max ${formatNumber(5000)})`,
   // Source: server-scripts/SummonSkill.cs:Apply — on summon, the pet takes rank × 10% of your attributes and adds rank × 10% of your AC and resists.
-  symbiosis:
-    "pet gets 10% × rank of your attributes, AC & resistances when summoned (max 50%)",
+  symbiosis: ({ max_level = 1 }) =>
+    `pet gets ${formatPercent(SYMBIOSIS_SHARE_PER_RANK)} × rank of your attributes, AC & resistances when summoned (max ${formatPercent(SYMBIOSIS_SHARE_PER_RANK * max_level)})`,
   // Source: server-scripts/SummonSkillMonsters.cs:Apply — a target more than 3 yd and less than the cast range away is warped to the caster and stunned for 2s.
-  summon_player: `summons a target ${formatRange(3, 15)} yd away to the caster, stun (2s)`,
+  summon_player: ({ cast_range = 0 }) =>
+    `summons a target ${formatRange(3, cast_range)} yd away to the caster, stun (2s)`,
   // Source: server-scripts/Trap.cs:OnInteractServer; Player.cs:HasDetectTraps — disarming needs Detect Traps or Sharp Senses.
   disarm_trap: "disarm traps (needs Detect Traps or Sharp Senses)",
   alchemy: "craft potions and elixirs",
@@ -1187,32 +1037,28 @@ const HARDCODED_EFFECTS: Record<string, string> = {
   sharp_senses: "reveal and disarm traps",
   // Source: server-scripts/TargetDamageSkill.cs:ApplyDamage — while active, a Rogue's
   // followupDefaultAttack skill, Stab, switches to Poison damage and adds the rounded 250% Dexterity
-  // bonus to Attack Power. Duration stored in duration_base (10s).
-  master_poisoner: `Stab deals poison dmg & adds ${ATTRIBUTE_RATES.poisonDamagePerDexterity} of DEX, resisted by poison res, 10s`,
+  // bonus to Attack Power.
+  master_poisoner: (skill) =>
+    `Stab deals poison dmg & adds ${ATTRIBUTE_RATES.poisonDamagePerDexterity} of DEX, resisted by poison res, ${buffDuration(skill)}`,
   // Source: server-scripts/DamageSkill.cs:GetWildStrikeDamageBonus,TryConsumeWildStrike — the Ranger's next auto attack deals 20% more per buff rank as Magic damage and consumes the buff.
-  wild_strike: `next auto attack deals +${ATTRIBUTE_RATES.wildStrikePerRank} × rank dmg as magic dmg, 5s`,
+  wild_strike: (skill) =>
+    `next auto attack deals +${ATTRIBUTE_RATES.wildStrikePerRank} × rank dmg as magic dmg, ${buffDuration(skill)}`,
   // Source: server-scripts/Combat.cs:TryConsumeAreaEvasion,DealDamageAt — a living player Rogue's active Evasion avoids the next damaging area or frontal hit and ends.
-  evasion: "avoid the next area or frontal attack, 5s",
-  // Source: server-scripts/TargetBuffSkill.cs:TryApplyBuff — isCallHeroes teleports all
-  // active mercenaries to player position and clears their fear; returns before
-  // applying any buff. mana_percent_per_second_bonus in game data is unused.
-  call_of_the_heroes:
-    "teleport all active mercenaries to you, remove their fear",
+  evasion: (skill) =>
+    `avoid the next area or frontal attack, ${buffDuration(skill)}`,
   // Source: server-scripts/TargetBuffSkill.cs:TryApplyBuff — Charge navigates caster toward target
-  // monster and queues an automatic follow-up attack (pendingSkill=1). Speed/rage-gen
-  // stats are in the DB but the gap-closer behavior is hardcoded.
-  charge:
-    "charge toward target, removes roots, +3.5 speed, +100% accuracy, +5% rage/s, 2s",
+  // monster and queues an automatic follow-up attack (pendingSkill=1).
+  charge: (skill) =>
+    [
+      "charge toward target, removes roots",
+      ...formatBuffDebuffStats(skill, undefined, {}),
+      buffDuration(skill),
+    ].join(", "),
   // Source: server-scripts/PlayerInventory.cs:UserCode_CmdUseItem__Int32; Player.cs:UpdateServer_CASTING — the cast before a travel item takes effect, refused in combat.
   teleport: "use travel items (out of combat)",
-  // Source: server-scripts/Combat.cs:damage — isResourceDepending passive: damage_percent_bonus × (energy.current / energy.max)
-  razor_of_wrath:
-    "+1% × rank attack power, scaled by current rage (full rage = full bonus)",
-  // Source: server-scripts/Combat.cs:magicDamage — isResourceDepending passive: magic_damage_percent_bonus × (mana.current / mana.max)
-  arcane_edge:
-    "+1% × rank spell power, scaled by current mana (full mana = full bonus)",
-  // Divine Intervention: +10000 all resists for 3s in area is effectively invulnerability; generic formatter would show confusing +10000 values
-  divine_intervention: "grants invulnerability to nearby allies, 3s",
+  // Divine Intervention: +10000 all resists in area is effectively invulnerability; generic formatter would show confusing +10000 values
+  divine_intervention: (skill) =>
+    `grants invulnerability to nearby allies, ${buffDuration(skill)}`,
   // Source: server-scripts/Player.cs:VirtueHealingMultiplier,VirtueAccuracy,VirtueCriticalResist,VirtueHealthMultiplier,VirtueDefenseMultiplier,ApplyVirtueFactionGain; VirtueRules.cs:HonestyDamageOverTimeReduction; VirtueCombat.cs:ApplyValor — each blessing's strength follows the player's rank in its virtue.
   blessing_of_compassion: "more healing received, by rank in Compassion",
   blessing_of_honor: "more Accuracy & Critical Resist, by rank in Honor",
@@ -1225,8 +1071,8 @@ const HARDCODED_EFFECTS: Record<string, string> = {
   // Source: server-scripts/PlayerSkills.cs:MaxConviction,ConvictionCost; UIBuffSlot.cs:ConvictionDisplay — the buff bar shows the Paladin's points as this buff.
   conviction: `up to ${MAX_CONVICTION} points that strengthen Paladin skills`,
   // Source: server-scripts/PlayerSkills.cs:StrikeLanded,OnMonsterAttack — the marked monster's next attack on the Paladin gives 1 Conviction, or 2 when a shield blocks it.
-  sacred_oath:
-    "+1 Conviction when the monster you hit with Hallowed Edge next attacks you, +2 if your shield blocks it, 6s",
+  sacred_oath: (skill) =>
+    `+1 Conviction when the monster you hit with Hallowed Edge next attacks you, +2 if your shield blocks it, ${buffDuration(skill)}`,
 };
 
 /** A passive's required weapon category, as the reader knows the weapon. */
@@ -1375,6 +1221,7 @@ const RESCUE_CONVICTION =
 /** How a player's Paladin skill gives Conviction, by skill id. */
 const CONVICTION_GAINS: Record<string, string> = {
   // Source: server-scripts/Combat.cs:DealDamageAt; PlayerSkills.cs:StrikeLanded — a PaladinStrikeSkill hit on a monster gives 1 Conviction.
+  // The 6s are the duration of Sacred Oath, which skillEffects.db.test.ts compares.
   hallowed_edge:
     "+1 Conviction on hit & when the monster next attacks you within 6s (+2 if your shield blocks it)",
   hammer_of_reckoning: "+1 Conviction on hit",
@@ -1475,6 +1322,15 @@ export function cleanseTypes(
   return types;
 }
 
+/**
+ * Format a skill's effect as a concise summary string
+ *
+ * @param skill - Skill data to format
+ * @param options - Optional resolved monster stats for damage calculation
+ * @returns Formatted skill effect string (empty if no effects)
+ *
+ * Category order: Damage > Healing > CC > Summons > Buffs/Debuffs
+ */
 export function formatSkillEffect(
   skill: Skill,
   options?: SkillEffectFormatOptions,
@@ -1483,7 +1339,17 @@ export function formatSkillEffect(
     skill.id &&
     Object.prototype.hasOwnProperty.call(HARDCODED_EFFECTS, skill.id)
   ) {
-    return HARDCODED_EFFECTS[skill.id];
+    const effect = HARDCODED_EFFECTS[skill.id];
+    return typeof effect === "string" ? effect : effect(skill);
+  }
+
+  // Source: server-scripts/TargetBuffSkill.cs:TryApplyBuff; Player.cs:UserCode_CmdBindPlayer,UpdateServer_DEAD; TravelItem.cs:Use — binding sets the respawn point that Gate Scroll also returns to, except that a Chambers of Chaos respawn returns to the run's entrance.
+  if (skill.is_bind_spell) {
+    return "set bind point (respawn & Gate Scroll destination, except Chambers of Chaos respawns)";
+  }
+  // Source: server-scripts/TargetBuffSkill.cs:TryApplyBuff — isCallHeroes teleports all active mercenaries to the player, clears their fear and returns before applying any buff.
+  if (skill.is_call_heroes) {
+    return "teleport all active mercenaries to you, remove their fear";
   }
 
   // Source: server-scripts/AreaBuffSkill.cs:TryApplyBuff — Evacuate sends the caster and every living, visible player within its cast range, party or not, to the city assigned to the caster's zone.

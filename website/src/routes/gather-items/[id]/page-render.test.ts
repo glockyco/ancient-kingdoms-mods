@@ -23,6 +23,7 @@ function createPageData(isFishingSpot: boolean): PageData {
       item_reward_id: null,
       item_reward_name: null,
       item_reward_amount: 0,
+      item_reward_quest_only: false,
       gathering_exp: null,
       description: null,
       visual_public_path: null,
@@ -42,6 +43,7 @@ function createPageData(isFishingSpot: boolean): PageData {
     fishingSpotVariants: [],
     selectedFishingSpotVariantIndex: 0,
     harvestAmounts: [],
+    questRewardOdds: null,
     acquisitionMethods: [],
     toolObtainabilityTree: null,
     acquisitionRows: {

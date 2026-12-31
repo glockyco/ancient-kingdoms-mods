@@ -477,6 +477,46 @@ class ReferenceKindTests(ReachabilityTestCase):
         self.assertFalse(self._present("monsters", "adventurer"))
         self.assertTrue(self._present("skills", "fireball"))
 
+    def test_the_trial_keeps_a_monster_that_otherwise_stands_in_a_removed_zone(self):
+        self._monster("spirit", REDACTED)
+        self.conn.execute(
+            "INSERT INTO ancients_trial (id, zone_id, start_delay_seconds, health_multiplier) "
+            "VALUES ('trial_of_the_ancients', ?, 30, 0.9)",
+            (PUBLISHED,),
+        )
+        self.conn.execute(
+            "INSERT INTO ancients_trial_monsters "
+            "(trial_id, wave_number, ordinal, monster_id, variant_id, level) "
+            "VALUES ('trial_of_the_ancients', 0, 0, 'spirit', 'spirit:1', 35)"
+        )
+        self.conn.commit()
+
+        self._run()
+
+        self.assertTrue(self._present("monsters", "spirit"))
+        self.assertEqual(self._spawn_zones("spirit"), set())
+        self.assertEqual(
+            self.conn.execute(
+                "SELECT monster_id, variant_id FROM ancients_trial_monsters"
+            ).fetchall(),
+            [("spirit", "spirit:1")],
+        )
+
+    def test_a_removed_zone_takes_the_companion_effect_of_its_dangerous_ground(self):
+        self._skill("searing_pain")
+        self._skill("searing_pain_m")
+        self.conn.execute(
+            "INSERT INTO traps (id, name, type, zone_id, effect_skill_id, companion_effect_skill_id) "
+            "VALUES ('lava', 'Lava', 'dangerous_ground', ?, 'searing_pain', 'searing_pain_m')",
+            (REDACTED,),
+        )
+        self.conn.commit()
+
+        self._run()
+
+        self.assertFalse(self._present("skills", "searing_pain"))
+        self.assertFalse(self._present("skills", "searing_pain_m"))
+
 
 class ProseTests(ReachabilityTestCase):
     """Prose that names an excluded zone is not a reference."""

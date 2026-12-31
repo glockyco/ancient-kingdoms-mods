@@ -69,7 +69,7 @@ an exporter would have to click through the races one at a time.
 
 ## The stat catalogue
 
-`StatCatalog` maps every numeric property of `ItemStats`, `SkillData`, `ClassCombatData` and `PetData` to
+`StatCatalog` maps every numeric property of `ItemStats`, `SkillData` and `PetData` to
 one stat, or declares it as not a stat with its reason. A new numeric property fails `DataExporter.Tests`
 until you classify it, and the pipeline refuses an exported field that the catalogue does not classify.
 

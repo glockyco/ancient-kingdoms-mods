@@ -38,6 +38,7 @@ public sealed class ConfiguredWorldSnapshot
         private readonly Dictionary<string, ScribingRecipeData> _scribing = new(StringComparer.Ordinal);
         private readonly Dictionary<int, string> _monsterIds = new();
         private readonly Dictionary<int, string> _npcIds = new();
+        private readonly PrefabNames _npcPrefabs = new();
         private readonly SharedFields _shared = new();
 
         public CaptureExporter(MelonLogger.Instance logger) : base(logger, "") { }
@@ -95,8 +96,7 @@ public sealed class ConfiguredWorldSnapshot
                     PlacementId($"{monsterId}_{zone.ZoneId}", position), monsterId, zone.ZoneId, Point(position))
                 {
                     sub_zone_id = zone.SubZoneId, level = monster.level.current, loot_zone_number = monster.idZone,
-                    move_probability = monster.moveProbability, move_distance = monster.moveDistance,
-                    is_patrolling = monster.isPatrolling
+                    move_distance = monster.moveDistance, is_patrolling = monster.isPatrolling
                 };
                 if (monster.waypointsPatrol != null)
                     foreach (var point in monster.waypointsPatrol)
@@ -150,18 +150,19 @@ public sealed class ConfiguredWorldSnapshot
             Values.Add("monster_placement_ids", _monsterIds);
         }
 
-        /// <summary>The monster objects that altar waves and boss skills copy.</summary>
+        /// <summary>The monster objects that altar waves, the Trial of the Ancients and boss skills copy.</summary>
         private static IEnumerable<Il2Cpp.Monster> SummonedMonsters()
         {
             var waves = WorldObjects<Il2Cpp.EventAltar>()
                 .Where(altar => altar.defaultEvent != null).Select(altar => altar.defaultEvent.listWavesMonsters)
                 .Concat(WorldObjects<Il2Cpp.AvatarEventAltar>()
-                    .Where(altar => altar.avatarEvent != null).Select(altar => altar.avatarEvent.listWavesMonsters));
-            foreach (var wavesOfAltar in waves)
+                    .Where(altar => altar.avatarEvent != null).Select(altar => altar.avatarEvent.listWavesMonsters))
+                .Concat(WorldObjects<Il2Cpp.TrialAncientsEvent>().Select(trial => trial.listWavesMonsters));
+            foreach (var wavesOfEvent in waves)
             {
-                if (wavesOfAltar == null)
+                if (wavesOfEvent == null)
                     continue;
-                foreach (var wave in wavesOfAltar)
+                foreach (var wave in wavesOfEvent)
                 {
                     if (wave?.waveMonsters == null)
                         continue;
@@ -350,15 +351,34 @@ public sealed class ConfiguredWorldSnapshot
             Values.Add("virtue_shrines", ExportJson.SortedRows(shrines, row => row.id, "virtue_shrines"));
         }
 
+        // Source: server-scripts/ScriptableQuest.cs:startQuestNPC,finishQuestNPC — a quest points to the prefabs of its NPCs, so a placement belongs to the prefab it was made from.
+        // Source: server-scripts/Entity.cs:Start — nameEntity is replaced with the object's name, so its value in the scene identifies nothing.
+        // Source: server-scripts/KillQuest.cs:OnKilled — monsters are matched by object name, so their ids keep the object name.
+        private string NpcName(Il2Cpp.Npc npc) => _npcPrefabs.NameOf(npc.name, AssetId(npc));
+
+        private static uint AssetId(Il2Cpp.Npc npc) => npc.GetComponent<Il2CppMirror.NetworkIdentity>().assetId;
+
         private void CaptureNpcs()
         {
+            var templates = new List<Il2Cpp.Npc>();
+            foreach (var obj in Resources.FindObjectsOfTypeAll(Il2CppType.Of<Il2Cpp.Npc>()))
+            {
+                var template = obj.TryCast<Il2Cpp.Npc>();
+                if (template == null || string.IsNullOrEmpty(template.name)
+                    || (template.gameObject != null && template.gameObject.scene.IsValid()))
+                    continue;
+                templates.Add(template);
+                _npcPrefabs.Add(AssetId(template), template.name);
+            }
+
             var spawns = new List<NpcSpawnData>();
             var npcs = new List<(string Source, NpcData Row)>();
             foreach (var npc in WorldObjects<Il2Cpp.Npc>())
             {
                 var placed = npc.transform.position;
                 var zone = GetZoneInfoFromPosition(placed);
-                var name = SanitizeId(npc.name);
+                var npcName = NpcName(npc);
+                var name = SanitizeId(npcName);
                 if (string.IsNullOrEmpty(name))
                     throw new InvalidOperationException("Configured NPC has no identity. Reload World.");
                 var followOrigin = npc.originFollowPosition == Vector2.zero
@@ -369,7 +389,6 @@ public sealed class ConfiguredWorldSnapshot
                 {
                     sub_zone_id = zone.SubZoneId,
                     follow_distance = npc.followDistance, move_distance = npc.moveDistance,
-                    move_probability = npc.moveProbability,
                     health_base = npc.health.baseHealth.baseValue,
                     health_per_level = npc.health.baseHealth.bonusPerLevel,
                     quest_offers = NpcExporter.QuestOffers(npc, name)
@@ -388,25 +407,17 @@ public sealed class ConfiguredWorldSnapshot
                     spawn.teleport_zone_id = destinationZone.ZoneId;
                     spawn.teleport_destination = new Position(destination.x, destination.y, 0);
                     spawn.teleport_price = npc.teleport.priceTravel;
-                    spawn.teleport_message = string.IsNullOrEmpty(npc.teleport.messageText)
-                        ? null : npc.teleport.messageText;
                 }
                 _npcIds.Add(npc.GetInstanceID(), spawn.id);
                 spawns.Add(spawn);
-                npcs.Add((spawn.id, NpcExporter.Build(npc, name)));
+                npcs.Add((spawn.id, NpcExporter.Build(npc, name, npcName)));
             }
 
             // Use a prefab only if no NPC with its name is placed.
             var names = npcs.Select(npc => npc.Row.id).ToHashSet(StringComparer.Ordinal);
-            foreach (var obj in Resources.FindObjectsOfTypeAll(Il2CppType.Of<Il2Cpp.Npc>()))
-            {
-                var template = obj.TryCast<Il2Cpp.Npc>();
-                if (template == null || string.IsNullOrEmpty(template.name)
-                    || (template.gameObject != null && template.gameObject.scene.IsValid())
-                    || names.Contains(SanitizeId(template.name)))
-                    continue;
-                npcs.Add(("template", NpcExporter.BuildUnplaced(template, SanitizeId(template.name))));
-            }
+            foreach (var template in templates)
+                if (!names.Contains(SanitizeId(template.name)))
+                    npcs.Add(("template", NpcExporter.BuildUnplaced(template, SanitizeId(template.name))));
             Values.Add("npcs", ExportJson.SortedRows(
                 npcs.GroupBy(npc => npc.Row.id, StringComparer.Ordinal)
                     .Select(group => _shared.Take(group.Key, group.ToList())),
@@ -440,7 +451,8 @@ public sealed class ConfiguredWorldSnapshot
                 {
                     if (!_npcIds.TryGetValue(npc.GetInstanceID(), out var spawnId))
                         throw new InvalidOperationException($"Summon trigger {trigger.name}: NPC target is not an authored captured placement. Reload World.");
-                    row = new SummonTriggerData("Npc", SanitizeId(npc.name), npc.name,
+                    var npcName = NpcName(npc);
+                    row = new SummonTriggerData("Npc", SanitizeId(npcName), npcName,
                         Point(trigger.transform.position), "");
                     row.summoned_npc_spawn_id = spawnId;
                     row.summoned_is_summonable = npc.isSummonable;

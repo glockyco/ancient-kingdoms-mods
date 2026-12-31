@@ -44,14 +44,10 @@ def export():
         "stall_count_min": 5,
         "stall_count_max": 8,
         "trader_level_min": 10,
-        "trader_level_max": 50,
         "stock_lots_min": 3,
         "stock_lots_max": 5,
         "stock_seconds_min": 180,
         "stock_seconds_max": 300,
-        "corpse_seconds": 30,
-        "call_seconds_min": 65,
-        "call_seconds_max": 105,
         "price_percent_min": 200,
         "price_percent_max": 500,
         "find_time_constant_seconds": 35100,
@@ -76,7 +72,6 @@ def export():
         "exclusive_seconds": 4500,
         "dungeon_find_share": 0.05,
         "find_blocks_category": 4,
-        "buy_range": 2.4,
         "lists": [
             {
                 "id": shelf,

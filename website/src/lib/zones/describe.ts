@@ -1,6 +1,5 @@
-import type { TrapType } from "#lib/constants/traps.ts";
 import type { RespawnInfo } from "#lib/types/respawn.ts";
-import type { ZoneGate } from "#lib/types/zones.ts";
+import type { ZoneGate, ZoneTrap } from "#lib/types/zones.ts";
 import { formatNumber } from "#lib/utils/format.ts";
 import { formatRespawnChance, formatRespawnTime } from "#lib/utils/respawn.ts";
 
@@ -49,9 +48,14 @@ export function describeGate(gate: ZoneGate, lead: string): string {
   ]);
 }
 
-export function describeTrap(type: TrapType, fireInterval: number | null) {
-  if (type === "disarmable") return "A Rogue or Bard disarms it";
-  if (type === "wall_trap" && fireInterval !== null)
-    return `Fires every ${fireInterval} seconds`;
-  return "Hurts while you stand in it";
+export function describeTrap(trap: ZoneTrap) {
+  if (trap.type === "disarmable") return "A Rogue or Bard disarms it";
+  if (trap.type === "wall_trap" && trap.fire_interval !== null)
+    return `Fires every ${trap.fire_interval} seconds`;
+  if (trap.damage_per_second === null) return "Hurts while you stand in it";
+  return list([
+    `${formatNumber(trap.damage_per_second)} ${trap.damage_type} damage per second`,
+    trap.companion_damage_per_second !== null &&
+      `${formatNumber(trap.companion_damage_per_second)} to mercenaries and companions`,
+  ]);
 }

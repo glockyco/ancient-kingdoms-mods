@@ -78,6 +78,12 @@
 
   const skill = $derived(data.skill);
 
+  // The traps page filters by the skill a trap gives the player.
+  const trapFilterId = $derived(
+    data.hazards?.ground.find((ground) => ground.affects === "companions")
+      ?.other?.id ?? skill.id,
+  );
+
   const skillIconSrc = $derived(
     data.visualAsset ? generatedImageAsset(data.visualAsset.public_path) : null,
   );
@@ -90,6 +96,7 @@
       data.grantedByItems,
       data.usedByMonsters.length > 0,
       data.usedByNpcs.length > 0,
+      data.hazards,
     ),
   );
 
@@ -1188,7 +1195,7 @@
         {/each}
       </div>
       <a
-        href="/traps?traps.effect={skill.id}"
+        href="/traps?traps.effect={trapFilterId}"
         class="mt-4 inline-block text-sm reference-link"
       >
         View Matching Traps

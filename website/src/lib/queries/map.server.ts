@@ -26,6 +26,11 @@ import type {
   LevelRanges,
 } from "#lib/types/map.ts";
 import { parseTrapAreaRings } from "#lib/utils/trapArea.ts";
+import type { TrapDamage } from "#lib/constants/traps.ts";
+import {
+  TRAP_DAMAGE_COLUMNS,
+  TRAP_DAMAGE_JOIN,
+} from "#lib/queries/traps.server.ts";
 import { loadAcquisition } from "#lib/server/acquisition.ts";
 import type {
   AcquisitionModel,
@@ -987,7 +992,7 @@ function loadAltarsServer(db: Database.Database): AltarMapEntity[] {
   });
 }
 
-interface TrapRow {
+interface TrapRow extends TrapDamage {
   id: string;
   name: string;
   type: TrapMapEntity["trapType"];
@@ -1024,10 +1029,12 @@ function loadTrapsServer(db: Database.Database): TrapMapEntity[] {
       t.teleport_position_x,
       t.teleport_position_y,
       t.fire_interval,
-      t.area_paths
+      t.area_paths,
+      ${TRAP_DAMAGE_COLUMNS}
     FROM traps t
     JOIN zones z ON z.id = t.zone_id
     LEFT JOIN skills s ON s.id = t.effect_skill_id
+    ${TRAP_DAMAGE_JOIN}
     LEFT JOIN zones tz ON tz.id = t.teleport_zone_id
   `,
     )
@@ -1053,6 +1060,11 @@ function loadTrapsServer(db: Database.Database): TrapMapEntity[] {
         ? [r.teleport_position_x, -r.teleport_position_y]
         : null,
     fireInterval: r.fire_interval,
+    damage: {
+      damage_per_second: r.damage_per_second,
+      companion_damage_per_second: r.companion_damage_per_second,
+      damage_type: r.damage_type,
+    },
     areaPaths:
       parseTrapAreaRings(r.area_paths)?.map((ring) =>
         ring.map(([x, y]) => [x, -y] as [number, number]),

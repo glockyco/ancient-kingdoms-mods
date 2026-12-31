@@ -45,10 +45,6 @@ def _progression() -> dict[str, object]:
             for class_id in CLASSES
             for level in (1, 2)
         ],
-        "level_budgets": [
-            {"level": 1, "normal_skill_points": 0, "attribute_points": 0},
-            {"level": 2, "normal_skill_points": 1, "attribute_points": 1},
-        ],
     }
 
 
@@ -65,7 +61,7 @@ def _insert_classes(conn) -> None:
 
 
 class ProgressionLoaderTests(unittest.TestCase):
-    def test_load_progression_persists_curves_and_budgets(self):
+    def test_load_progression_persists_curves(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             export_dir = root / "exported-data"
@@ -87,13 +83,12 @@ class ProgressionLoaderTests(unittest.TestCase):
                     conn.execute(
                         "SELECT COUNT(*) FROM class_level_progression"
                     ).fetchone()[0],
-                    conn.execute("SELECT COUNT(*) FROM level_budgets").fetchone()[0],
                 )
             finally:
                 conn.close()
 
         self.assertEqual(rules, (2, 200, 1, 1))
-        self.assertEqual(counts, (7, 12, 2))
+        self.assertEqual(counts, (7, 12))
 
     def test_load_progression_rejects_a_missing_class_level(self):
         with tempfile.TemporaryDirectory() as tmp:

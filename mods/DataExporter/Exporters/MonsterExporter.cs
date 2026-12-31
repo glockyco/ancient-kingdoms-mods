@@ -109,7 +109,7 @@ public class MonsterExporter : BaseExporter
     internal static MonsterData BuildIdentity(Il2Cpp.Monster monster, string id) =>
         new(id, monster.name,
             RequiredText(monster.typeMonster, $"The type of monster '{monster.name}'"),
-            RequiredText(monster.classMonster, $"The class of monster '{monster.name}'"), monster.zoneMonster ?? "")
+            RequiredText(monster.classMonster, $"The class of monster '{monster.name}'"))
         {
             boss_fatecharm_id = monster.bossFatecharm != null ? SanitizeId(monster.bossFatecharm.name) : null,
             is_boss = monster.isBoss,
@@ -195,11 +195,11 @@ public class MonsterExporter : BaseExporter
             exp_multiplier = monster.expMultiplier
         };
 
-        // Export aggro range from AggroArea child component's CircleCollider2D
+        // Source: server-scripts/AggroArea.cs:OnTriggerEnter2D,OnTriggerStay2D — a monster notices what enters this circle.
         var aggroArea = monster.GetComponentInChildren<Il2Cpp.AggroArea>();
         var collider = aggroArea != null ? aggroArea.GetComponent<CircleCollider2D>() : null;
         if (collider != null)
-            variant.aggro_range = collider.radius;
+            variant.aggro_range = WorldRadius(collider);
 
         AddText(monster.aggroMessages, variant.aggro_messages);
         AddText(monster.improveFaction, variant.improve_faction);

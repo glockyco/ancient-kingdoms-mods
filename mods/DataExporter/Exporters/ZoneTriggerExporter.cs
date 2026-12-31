@@ -39,15 +39,13 @@ public class ZoneTriggerExporter : BaseExporter
                 id = $"zone_trigger_{sanitizedName}",
                 name = discoverableName,
                 zone_id = zoneTrigger.idZone,
-                is_outdoor = zoneTrigger.outdoorZone,
                 position = new Position(
                     zoneTrigger.transform.position.x,
                     zoneTrigger.transform.position.y,
                     zoneTrigger.transform.position.z
                 ),
-                bloom_color = ColorToHex(zoneTrigger.bloomColor),
-                light_intensity = zoneTrigger.globalLightIntensity,
-                environment_hazard_skill_id = zoneTrigger.enviromentHazard != null ? SanitizeId(zoneTrigger.enviromentHazard.name) : null
+                environment_hazard_skill_id = zoneTrigger.enviromentHazard != null ? SanitizeId(zoneTrigger.enviromentHazard.name) : null,
+                hazard_threshold = zoneTrigger.thresoldEnviromentHazard
             };
 
             // Export collider bounds for position-based zone detection
@@ -66,14 +64,5 @@ public class ZoneTriggerExporter : BaseExporter
 
         WriteJson(ExportJson.SortedRows(zoneTriggerList, row => row.id, "zone_triggers"), "zone_triggers.json");
         Logger.Msg($"✓ Exported {zoneTriggerList.Count} zone triggers");
-    }
-
-    private string ColorToHex(Color color)
-    {
-        int r = Mathf.RoundToInt(color.r * 255);
-        int g = Mathf.RoundToInt(color.g * 255);
-        int b = Mathf.RoundToInt(color.b * 255);
-        int a = Mathf.RoundToInt(color.a * 255);
-        return $"#{r:X2}{g:X2}{b:X2}{a:X2}";
     }
 }

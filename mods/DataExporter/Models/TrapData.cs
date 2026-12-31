@@ -16,6 +16,13 @@ public class TrapData
     // Effect applied (debuff or damage skill)
     public string effect_skill_id { get; set; }
 
+    /// <summary>
+    /// The weaker debuff that dangerous ground applies to a mercenary or combat pet instead of
+    /// <see cref="effect_skill_id"/>. Null when both take the same one, and for every other trap.
+    /// Source: server-scripts/DangerousGround.cs:ActivateDangerousGround
+    /// </summary>
+    public string companion_effect_skill_id { get; set; }
+
     // Disarmable trap message
     public string message { get; set; }
 

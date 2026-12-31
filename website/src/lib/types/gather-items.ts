@@ -13,6 +13,7 @@ export interface GatherItemListView {
   item_reward_id: string | null;
   item_reward_name: string | null;
   item_reward_amount: number;
+  item_reward_quest_only: boolean;
   visual_public_path: string | null;
   visual_width: number | null;
   visual_height: number | null;
@@ -42,6 +43,7 @@ export interface GatheringResource {
   item_reward_id: string | null;
   item_reward_name: string | null;
   item_reward_amount: number;
+  item_reward_quest_only: boolean;
   gathering_exp: number | null;
   description: string | null;
   visual_public_path: string | null;

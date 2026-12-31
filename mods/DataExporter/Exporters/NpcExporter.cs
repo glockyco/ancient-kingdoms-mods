@@ -28,6 +28,9 @@ public class NpcExporter : BaseExporter
 
         var npcList = _snapshot.Read<List<NpcData>>("npcs");
         var configured = npcList.Select(npc => npc.id).ToHashSet(StringComparer.Ordinal);
+        var spawnList = _snapshot.Read<List<NpcSpawnData>>("npc_spawns");
+        var placementIds = _snapshot.Read<Dictionary<int, string>>("npc_placement_ids");
+        var npcIdsByPlacement = spawnList.ToDictionary(spawn => spawn.id, spawn => spawn.npc_id, StringComparer.Ordinal);
 
         // Group NPCs by name to choose one image per name
         var npcsByName = new Dictionary<string, List<Il2Cpp.Npc>>();
@@ -46,7 +49,8 @@ public class NpcExporter : BaseExporter
             if (!isTemplate && npc.TryCast<Il2Cpp.AmbientAdventurer>() != null)
                 continue;
 
-            var sanitizedName = SanitizeId(npc.name);
+            var sanitizedName = placementIds.TryGetValue(npc.GetInstanceID(), out var placementId)
+                ? npcIdsByPlacement[placementId] : SanitizeId(npc.name);
             if (!configured.Contains(sanitizedName))
             {
                 // Skip NPCs that the game spawned during play. A prefab must be in the snapshot.
@@ -68,9 +72,6 @@ public class NpcExporter : BaseExporter
         }
 
         Logger.Msg($"Found {npcsByName.Count} unique NPCs ({templateCount} templates, {spawnCount} spawns)");
-
-        var spawnList = _snapshot.Read<List<NpcSpawnData>>("npc_spawns");
-        var placementIds = _snapshot.Read<Dictionary<int, string>>("npc_placement_ids");
 
         // Process each NPC group
         foreach (var (name, members) in npcsByName)
@@ -94,11 +95,11 @@ public class NpcExporter : BaseExporter
     }
 
     /// <summary>The values that are the same at every placement of an NPC.</summary>
-    internal static NpcData Build(Il2Cpp.Npc npc, string id)
+    internal static NpcData Build(Il2Cpp.Npc npc, string id, string name)
     {
         var level = RequiredComponent(npc.level, npc);
         var combat = RequiredComponent(npc.combat, npc);
-        var npcData = new NpcData(id, npc.name, RequiredText(npc.race, $"The race of NPC '{npc.name}'"))
+        var npcData = new NpcData(id, name, RequiredText(npc.race, $"The race of NPC '{name}'"))
         {
             // Identity
             faction = string.IsNullOrEmpty(npc.faction) ? null : npc.faction,
@@ -180,7 +181,6 @@ public class NpcExporter : BaseExporter
             respawn_dungeon_id = npc.respawnDungeonId,
             gold_required_respawn_dungeon = npc.goldRequiredRespawnDungeon,
             respawn_probability = npc.probabilityRespawn,
-            can_hide_after_spawn = npc.canHideAfterSpawn,
             respawn_time = npc.respawnTime,
 
             // Loot and rewards (when killed)
@@ -252,7 +252,7 @@ public class NpcExporter : BaseExporter
     /// <summary>An NPC without a placement, including the values that NpcSpawnData has for the others.</summary>
     internal static NpcData BuildUnplaced(Il2Cpp.Npc npc, string id)
     {
-        var npcData = Build(npc, id);
+        var npcData = Build(npc, id, npc.name);
         npcData.quest_offers = QuestOffers(npc, id);
         npcData.improve_faction = new List<string>();
         npcData.decrease_faction = new List<string>();
