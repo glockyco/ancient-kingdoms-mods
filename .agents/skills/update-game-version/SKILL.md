@@ -12,9 +12,9 @@ Track the target build, source diff, exported session and remaining checks toget
 
 See `scripts/update-server-scripts.sh` for the evidence-acquisition commands and snapshot behavior.
 
-The build canary opens or updates a `game-update` issue when Steam's public build differs from the build in `citations.lock.json`. Start this procedure from that issue.
+A Discord message from the Creator Dashboard announces each new version.
 
-Check the public Steam build for app 2241380 using the build canary or the [SteamDB patch list](https://steamdb.info/app/2241380/patchnotes/). If neither is available, compare the installed Steam application manifest with the public branch returned by Steam app info. Confirm the target version in the running client before decompiling. Verify the final export manifest records that same version and build, the intended locale and a complete export.
+Check the public Steam build for app 2241380 using the [SteamDB patch list](https://steamdb.info/app/2241380/patchnotes/). If it is unavailable, compare the installed Steam application manifest with the public branch returned by Steam app info. Confirm the target version in the running client before decompiling. Verify the final export manifest records that same version and build, the intended locale and a complete export.
 
 If the installed build stays behind, inspect Steam’s download queue and content log first. Allow an active download to finish. A stale client can report the old build as current. Try a normal Steam restart when safe. Ask before stopping unrelated bottle processes or changing Steam caches.
 
