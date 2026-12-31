@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { setTimeout } from "node:timers/promises";
+import { getWorkerAssetsDir } from "@cloudflare/build-output-utils";
 import { digest, verifyModSignature } from "./verify-mod-signature.mjs";
 
 const site = "https://ancient-kingdoms.compendiums.org";
@@ -15,10 +16,15 @@ async function get(path) {
 }
 
 /**
- * Checks what a player's updater and browser get from the live site: the mod list of the last
- * build, its signature, the mod downloads and one page of each kind.
+ * Checks what a visitor and a player's updater get from the live site: the version of the last
+ * build, its mod list and signature, the mod downloads and one page of each kind.
  */
 async function check(root) {
+  // A hash of the site's code and data, so an upload that left the old site online fails here.
+  const version = "_app/version.json";
+  const built = readFileSync(join(getWorkerAssetsDir(root), version));
+  if (!(await get(`/${version}`)).equals(built))
+    throw new Error("The live site is not the last build");
   const list = await get("/mods/manifest.json");
   if (!list.equals(readFileSync(join(root, "static/mods/manifest.json"))))
     throw new Error("The live mod list is not the one of the last build");
