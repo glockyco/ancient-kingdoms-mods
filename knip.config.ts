@@ -10,7 +10,7 @@ const config: KnipConfig = {
 
   workspaces: {
     ".": {
-      entry: ["scripts/*.sh"],
+      entry: ["scripts/*.{sh,mjs}"],
       project: ["scripts/**"],
       // uv is a Python package manager invoked from package.json scripts; not a Node binary.
       ignoreBinaries: ["uv"],

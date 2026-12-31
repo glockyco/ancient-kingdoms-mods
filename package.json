@@ -25,6 +25,8 @@
     "check:redactions": "cd build-pipeline && uv run compendium redactions check",
     "verify:redactions": "cd build-pipeline && uv run compendium redactions verify",
     "check:clean": "./scripts/check-clean-checkout.sh",
+    "check:release": "node scripts/check-release.mjs",
+    "test:scripts": "node --test \"scripts/*.test.mjs\"",
     "check:docs": "cd build-pipeline && uv run compendium docs check",
     "check:knip": "knip",
     "smoke:mod": "node scripts/smoke-mod.mjs",

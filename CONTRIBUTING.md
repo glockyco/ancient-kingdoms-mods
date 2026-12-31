@@ -134,23 +134,13 @@ Research notes, captures, mood boards, scratch scripts and save copies live in `
 
 The pre-commit hook formats and lints the staged files and runs a few quick consistency checks. Before you commit, run the type checks, tests and builds that cover your change. CI builds the mods but has no exported database, so database-backed website tests must run locally.
 
-Before a release or a change across subsystems, run everything:
+Before a release or a change across subsystems, commit and run everything:
 
 ```sh
-pnpm check                                   # svelte-check, mypy, vulture, knip, documentation
-pnpm lint                                    # ESLint, ruff
-pnpm --filter website format:check
-pnpm --filter website test                   # includes the database suites
-(cd build-pipeline && uv run pytest)
-for project in tests/*/; do dotnet test "$project"; done
-dotnet run --project build-tool build
-dotnet run --project build-tool check-mod    # game names and Harmony hooks still fit lib/game
-pnpm check:citations                         # needs server-scripts
-pnpm check:redactions                        # needs the full export
-pnpm check:clean                             # the build-pipeline CI gates on a clean checkout of HEAD
-pnpm build
-pnpm verify:redactions                       # needs that build and the full export
+pnpm check:release
 ```
+
+[`scripts/check-release.mjs`](scripts/check-release.mjs) lists the checks. It goes on after a failure, so one run names everything that is wrong, and it writes the output of each check to `.local/tmp/check-release/`. It needs the full export, `server-scripts` and a `gh` login, and takes about 15 minutes, almost half of them for the build of the site. Its `pnpm check:clean` tests the last commit rather than the working tree.
 
 `pnpm check:docs` checks the documentation: links, anchors, repository paths, and named commands resolve, every mod has a README, and the front page stays within its budget and lists exactly the published downloads. For a mechanics page, test its numbers and conditions, and read the page in a browser. Don't write tests that compare its wording.
 
