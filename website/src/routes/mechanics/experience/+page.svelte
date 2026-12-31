@@ -6,6 +6,7 @@
   import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import { achievementAnchor } from "#lib/data/achievements/relationships.ts";
   import ItemLink from "#lib/components/ItemLink.svelte";
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import {
     getQualityTextColorClass,
     formatNumber,
@@ -1457,13 +1458,9 @@
       </tbody>
     </table>
     <p class="text-sm text-muted-foreground">
-      No bonus or penalty changes zone discovery XP. See <a
-        href="/zones"
-        class="reference-link"
-      >
-        Zones
-      </a> for each zone's discovery XP.
+      No bonus or penalty changes zone discovery XP.
     </p>
+    <SeeAlso links={[{ href: "/zones", label: "Zones" }]} />
   </MechanicsSection>
 </MechanicsPage>
 

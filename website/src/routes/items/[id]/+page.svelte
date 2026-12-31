@@ -43,6 +43,7 @@
   import SourceRow from "#lib/components/SourceRow.svelte";
   import ItemTooltip from "#lib/components/ItemTooltip.svelte";
   import DropChance from "#lib/components/DropChance.svelte";
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import {
     sacrificeItemLevel,
     sacrificeItemPoints,
@@ -171,14 +172,55 @@
   const isTravelItem = $derived(data.item.item_type === "travel");
   const showsAugmentNote = $derived(isAugment && !isArmorSetMetadata);
 
-  const hasMechanicsNotes = $derived(
-    isBackpack ||
-      isFurniture ||
-      isCostume ||
-      isTravelItem ||
-      showsAugmentNote ||
-      isPet,
-  );
+  /** Where the mechanics behind this kind of item are explained. */
+  const mechanicsLinks = $derived([
+    ...(isBackpack
+      ? [{ href: "/mechanics/inventory#backpacks", label: "Backpacks" }]
+      : []),
+    ...(isFurniture
+      ? [
+          {
+            href: "/mechanics/housing#furniture",
+            label: "Furniture and Home Workstations",
+          },
+        ]
+      : []),
+    ...(isHouseChestStructure
+      ? [
+          {
+            href: "/mechanics/inventory#house-chests",
+            label: "House Chests and Shared Storage",
+          },
+        ]
+      : []),
+    ...(showsAugmentNote
+      ? [
+          {
+            href: "/mechanics/crafting#augments",
+            label: "Attaching and Removing Augments",
+          },
+        ]
+      : []),
+    ...(isCostume
+      ? [
+          {
+            href: "/mechanics/housing#appearance",
+            label: "Barbers and Appearance",
+          },
+        ]
+      : []),
+    ...(isTravelItem
+      ? [
+          {
+            href: "/mechanics/world#binding-and-travel",
+            label: "Binding and Travel",
+          },
+        ]
+      : []),
+    ...(isPet
+      ? [{ href: "/summons#how-summons-work", label: "How Summons Work" }]
+      : []),
+  ]);
 
   // Compute all derived values from item data and server-loaded sources/usages
   const amounts = (values: (number | null)[]) =>
@@ -1914,11 +1956,13 @@
           </div>
         {/if}
         <p class="text-sm text-muted-foreground">
-          Only equipped pieces with durability left count. See
-          <a href="/mechanics/inventory#armor-sets" class={styles.link}>
-            armor set rules
-          </a>.
+          Only equipped pieces with durability left count.
         </p>
+        <SeeAlso
+          links={[
+            { href: "/mechanics/inventory#armor-sets", label: "Armor Sets" },
+          ]}
+        />
       </div>
     </PageSection>
   {/if}
@@ -2646,64 +2690,33 @@
       {/snippet}
     </RelationTable>
   {/if}
-  {#if hasMechanicsNotes}
+  {#if mechanicsLinks.length > 0}
     <PageSection topic="mechanics" title="Mechanics" boxed>
       <div class="space-y-2 text-sm">
         {#if isBackpack}
-          <div class="space-y-2 text-muted-foreground">
-            <p>
-              Equip this backpack to add inventory slots. See
-              <a href="/mechanics/inventory#backpacks" class={styles.link}>
-                backpack storage rules
-              </a>
-              for slot counts and where each bag comes from.
-            </p>
-          </div>
+          <p class="text-muted-foreground">
+            Equip this backpack to add inventory slots.
+          </p>
         {/if}
         {#if isFurniture}
           <p class="text-muted-foreground">
-            Place it in a house your account owns. See
-            <a href="/mechanics/housing#furniture" class={styles.link}>
-              what each piece of furniture does
-            </a>.
+            Place it in a house your account owns.
           </p>
         {/if}
         {#if isHouseChestStructure}
-          <div class="space-y-2 text-muted-foreground">
-            <p>
-              House chest use requires owning a house. See
-              <a href="/mechanics/inventory#house-chests" class={styles.link}>
-                house chest storage rules
-              </a>
-              for slot ranges, costs, and house locations.
-            </p>
-          </div>
+          <p class="text-muted-foreground">
+            House chest use requires owning a house.
+          </p>
         {/if}
         {#if showsAugmentNote}
           <p class="text-muted-foreground">
             Craft it together with a piece of equipment at a Craft Station to
-            attach it. See
-            <a href="/mechanics/crafting#augments" class={styles.link}>
-              augment rules
-            </a>
-            for what it fits on and how to remove it.
+            attach it.
           </p>
         {/if}
         {#if isCostume}
           <p class="text-muted-foreground">
-            Using a costume saves its appearance to your wardrobe. See
-            <a href="/mechanics/housing#appearance" class={styles.link}>
-              wardrobe and appearance rules
-            </a>.
-          </p>
-        {/if}
-        {#if isTravelItem}
-          <p class="text-muted-foreground">
-            See
-            <a href="/mechanics/world#binding-and-travel" class={styles.link}>
-              binding and travel rules
-            </a>
-            for bind points and where travel items cannot be used.
+            Using a costume saves its appearance to your wardrobe.
           </p>
         {/if}
         {#if isPet}
@@ -2725,14 +2738,11 @@
             <p>
               The pet follows you and catches up when it falls far behind. It
               leaves if its whistle is not in your inventory. It is cosmetic and
-              takes no part in combat. See
-              <a href="/summons#how-summons-work" class={styles.link}>
-                friendly follower rules
-              </a>
-              for how pets compare with other followers.
+              takes no part in combat.
             </p>
           </div>
         {/if}
+        <SeeAlso links={mechanicsLinks} />
       </div>
     </PageSection>
   {/if}

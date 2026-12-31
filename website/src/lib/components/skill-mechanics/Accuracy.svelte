@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import { statName, formatStat } from "#lib/stats.ts";
   import * as fmt from "#lib/calculation/format.ts";
   import { getMechanicsContext } from "./context";
@@ -24,11 +25,12 @@
       the chance that its attacks and debuffs are blocked or resisted.
     </span>
     <span class="block">
-      Total Accuracy is limited to a value between -50% and 100%. See
-      <a class="reference-link" href="/mechanics/combat#avoidance">
-        resistance and avoidance
-      </a>
-      for each roll's limits.
+      Total Accuracy is limited to a value between -50% and 100%.
     </span>
   </p>
+  <SeeAlso
+    links={[
+      { href: "/mechanics/combat#avoidance", label: "Block, Miss and Resist" },
+    ]}
+  />
 </div>

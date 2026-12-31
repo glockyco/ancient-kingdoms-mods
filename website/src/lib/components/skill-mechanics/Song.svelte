@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import * as fmt from "#lib/calculation/format.ts";
   import { getMechanicsContext } from "./context";
 
@@ -47,7 +48,10 @@
       <a href="/skills/polyphony" class="reference-link"> Polyphony </a>
       removes the limit.
     </span>
-    See
-    <a href="/mechanics/bard#songs" class="reference-link"> Bard Songs </a>.
   </p>
+  <SeeAlso
+    links={[
+      { href: "/mechanics/bard#songs", label: "Bard Songs and Moving Auras" },
+    ]}
+  />
 </div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import { ATTRIBUTE_RATES } from "#lib/calculation/attribute-rules.ts";
   import Calculation from "#lib/components/Calculation.svelte";
   import { charmDamageCalculation } from "#lib/skills/damage-calculations.ts";
@@ -36,7 +37,12 @@
       resisted recast leaves the existing charm running.
     </span>
   </p>
-  <p class="text-muted-foreground">
-    See <a href="/mechanics/bard#charm" class="reference-link"> Bard charm </a>.
-  </p>
+  <SeeAlso
+    links={[
+      {
+        href: "/mechanics/bard#charm",
+        label: "Bard Charm: Verse of Beguilement",
+      },
+    ]}
+  />
 </div>

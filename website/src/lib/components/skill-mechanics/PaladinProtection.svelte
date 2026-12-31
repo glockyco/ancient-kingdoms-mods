@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import { formatSeconds } from "#lib/calculation/format.ts";
   import { formatLinear } from "#lib/skills/skill-format.ts";
   import { formatNumber } from "#lib/utils/format.ts";
@@ -54,12 +55,14 @@
           )} per point of your Wisdom.
         </p>
       {/if}
-      <p>
-        See
-        <a class="reference-link" href="/mechanics/combat#ward-and-mana-shield">
-          Ward and Mana Shield
-        </a>.
-      </p>
     </div>
+    <SeeAlso
+      links={[
+        {
+          href: "/mechanics/combat#ward-and-mana-shield",
+          label: "Ward and Mana Shield",
+        },
+      ]}
+    />
   {/if}
 </div>

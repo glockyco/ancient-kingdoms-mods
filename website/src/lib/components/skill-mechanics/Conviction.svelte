@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import { formatSeconds } from "#lib/calculation/format.ts";
   import { MAX_CONVICTION } from "#lib/skills/paladin-rules.ts";
   import { formatNumber } from "#lib/utils/format.ts";
@@ -108,9 +109,7 @@
       </p>
     {/if}
   {/if}
-  <p class="text-muted-foreground">
-    See <a class="reference-link" href="/mechanics/combat#conviction">
-      how to gain and spend Conviction
-    </a>.
-  </p>
+  <SeeAlso
+    links={[{ href: "/mechanics/combat#conviction", label: "Conviction" }]}
+  />
 </div>

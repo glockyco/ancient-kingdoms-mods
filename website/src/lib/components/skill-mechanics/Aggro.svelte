@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import Calculation from "#lib/components/Calculation.svelte";
   import { aggroCalculation } from "#lib/skills/effect-calculations.ts";
   import { atRank, describeRankScaling } from "#lib/calculation/format.ts";
@@ -53,7 +54,5 @@
       count 50% more. Your own mercenaries and companions count too.
     </p>
   {/if}
-  <p class="text-muted-foreground">
-    See <a href="/mechanics/combat#threat" class="reference-link"> threat </a>.
-  </p>
+  <SeeAlso links={[{ href: "/mechanics/combat#threat", label: "Threat" }]} />
 </div>

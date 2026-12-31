@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import { formatLinear } from "#lib/skills/skill-format.ts";
   import { cleanseTypes } from "#lib/utils/formatSkillEffect.ts";
   import { getMechanicsContext } from "./context";
@@ -27,10 +28,6 @@
     {:else}
       <span class="block">Removes {typeList} debuffs from you or an ally.</span>
     {/if}
-    <span class="block">
-      See <a class="reference-link" href="/mechanics/combat#cleanse">
-        cleanse calculations
-      </a> for layer removal and damage-over-time scaling.
-    </span>
   </p>
+  <SeeAlso links={[{ href: "/mechanics/combat#cleanse", label: "Cleanse" }]} />
 </div>

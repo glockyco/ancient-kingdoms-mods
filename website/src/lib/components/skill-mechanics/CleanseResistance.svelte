@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import { formatPercent } from "#lib/utils/format.ts";
   import { getMechanicsContext } from "./context";
 
@@ -40,11 +41,11 @@
           1 - skill.prob_ignore_cleanse,
           { decimals: 2, preserveNonzero: true },
         )} chance to come off. Each layer rolls separately. Multiply that chance by
-        (100% + 35% of the cleanser's Accuracy), capped at 100%. See
-        <a class="reference-link" href="/mechanics/combat#cleanse">
-          cleanse calculations
-        </a>.
+        (100% + 35% of the cleanser's Accuracy), capped at 100%.
       </p>
     </details>
+    <SeeAlso
+      links={[{ href: "/mechanics/combat#cleanse", label: "Cleanse" }]}
+    />
   {/if}
 </div>

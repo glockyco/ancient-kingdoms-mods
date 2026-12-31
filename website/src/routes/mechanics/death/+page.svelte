@@ -1,7 +1,7 @@
 <script lang="ts">
   import MechanicsPage from "#lib/components/mechanics/MechanicsPage.svelte";
   import GameBugNote from "#lib/components/GameBugNote.svelte";
-  import MechanicsLink from "#lib/components/MechanicsLink.svelte";
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import * as Card from "#lib/components/ui/card/index.ts";
   import Calculation from "#lib/components/Calculation.svelte";
   import { deathRecovery } from "#lib/calculation/death.ts";
@@ -33,11 +33,6 @@
           <span class="block">
             Each equipped item loses one durability point.
           </span>
-          <span class="block">
-            <MechanicsLink section="experience#death-xp">
-              See death XP
-            </MechanicsLink> for the loss calculation.
-          </span>
         </p>
         <!-- Source: server-scripts/Player.cs:OnDeath — death removes an active pet. -->
         <!-- Source: server-scripts/Player.cs:OnDeath — death dismounts the player. -->
@@ -55,23 +50,26 @@
               Reaper Form
             </a>.
           </span>
-          <span class="block">
-            See <MechanicsLink section="inventory#durability-and-repair">
-              Equipment durability and repair
-            </MechanicsLink>.
-          </span>
         </p>
         <!-- Source: server-scripts/Player.cs:DestroyLivingMercenariesOnOwnerDeath,ProcessMercenariesOnPlayerRespawn — living mercenaries leave; respawn may also return dead summoned mercenaries for a fee. -->
         <p>
           Living mercenaries leave until you respawn or are resurrected.
           Respawning also revives dead summoned mercenaries for a gold fee, but
-          only if you can pay for all of them. See <a
-            href="/mercenaries#how-it-works"
-            class="reference-link"
-          >
-            mercenary recovery after your death
-          </a>.
+          only if you can pay for all of them.
         </p>
+        <SeeAlso
+          links={[
+            { href: "/mechanics/experience#death-xp", label: "Death XP" },
+            {
+              href: "/mechanics/inventory#durability-and-repair",
+              label: "Equipment Durability and Repair",
+            },
+            {
+              href: "/mercenaries#how-it-works",
+              label: "How Mercenaries Work",
+            },
+          ]}
+        />
       </div>
 
       <div class="space-y-2">
@@ -172,17 +170,10 @@
         <GameBugNote id="resurrection" />
         <!-- Source: server-scripts/TargetHealSkill.cs:CorrectedTarget — Resurrection can target player remains or dead mercenaries. -->
         <p>
-          <span class="block">
-            <a href="/skills/resurrection" class="reference-link">
-              Resurrection
-            </a>
-            targets player remains or dead mercenaries.
-          </span>
-          <span class="block">
-            <a href="/mercenaries#resurrection" class="reference-link">
-              See mercenary resurrection
-            </a> for their recovery rules.
-          </span>
+          <a href="/skills/resurrection" class="reference-link">
+            Resurrection
+          </a>
+          targets player remains or dead mercenaries.
         </p>
         <!-- Source: server-scripts/TargetHealSkill.cs:Apply; website/data/compendium.db skills.resurrection.player_classes, skills.rekindle.player_classes, skills.is_resurrect_skill and items.scroll_of_resurrection — Clerics learn Resurrection and Paladins learn Rekindle, both resurrect skills; the scroll requires level 30. -->
         <p>
@@ -195,6 +186,14 @@
         </p>
         <!-- Source: server-scripts/Player.cs:UserCode_CmdResurrect__Int32__Single__Single__NetworkIdentity — resurrection restores resources and XP without changing equipment durability. -->
         <p>Resurrection does not repair your equipment.</p>
+        <SeeAlso
+          links={[
+            {
+              href: "/mercenaries#resurrection",
+              label: "If It Dies, Resurrect It",
+            },
+          ]}
+        />
       </div>
 
       <!-- Source: server-scripts/Player.cs:OnDeath,UserCode_TargetRpcPlayerHardcoreDeath — Hardcore death deletes the character instead of saving the normal death state. -->

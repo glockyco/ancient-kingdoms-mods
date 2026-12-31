@@ -2,7 +2,7 @@
   import MechanicsPage from "#lib/components/mechanics/MechanicsPage.svelte";
   import MechanicsSection from "#lib/components/mechanics/MechanicsSection.svelte";
   import ItemLink from "#lib/components/ItemLink.svelte";
-  import MechanicsLink from "#lib/components/MechanicsLink.svelte";
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import { HOUSE_CHEST_SLOT_RANGES } from "#lib/inventory/house-chests.ts";
   import { formatNumber } from "#lib/utils/format.ts";
   import type { PageData } from "./$types";
@@ -72,14 +72,15 @@
       dismounts you, and you can't start it in combat.
     </p>
     <!-- Source: server-scripts/UIInventoryTravelSlots.cs:Update — the house button is interactable, and drawn at full strength, only while the account owns a house. -->
-    <p>
-      The button stays dimmed until your account owns a house. See <a
-        href="/mechanics/inventory#house-chests"
-        class="reference-link"
-      >
-        house chests and shared storage
-      </a> for buying one.
-    </p>
+    <p>The button stays dimmed until your account owns a house.</p>
+    <SeeAlso
+      links={[
+        {
+          href: "/mechanics/inventory#house-chests",
+          label: "House Chests and Shared Storage",
+        },
+      ]}
+    />
   </MechanicsSection>
 
   <MechanicsSection id="furniture">
@@ -91,12 +92,6 @@
     <p>
       The house panel lists furniture and its gold price while you are at a
       house owned by your account.
-    </p>
-    <p>
-      See
-      <a href="/mechanics/inventory#house-chests" class="reference-link">
-        house chests and shared storage
-      </a> for buying a house.
     </p>
     <!-- Source: server-scripts/CustomStrucUI.cs:Update and server-scripts/Player.cs:UserCode_CmdSpawnStruc__Int32__String__Vector3__Quaternion — placement requires a footprint inside the owned buildable zone without a structure overlap; gold is deducted when the structure is created. -->
     <!-- Source: server-scripts/CustomStrucUI.cs:RemoveButton,MoveStructureButton,Update and server-scripts/Player.cs:UserCode_CmdMoveStruc__UInt32__String__Vector3__Quaternion,UserCode_CmdRemoveStruc__UInt32 — movement repositions an owned structure without charging gold; confirmed removal deletes it and refunds its catalog price. -->
@@ -114,6 +109,14 @@
         its full price back.
       </li>
     </ul>
+    <SeeAlso
+      links={[
+        {
+          href: "/mechanics/inventory#house-chests",
+          label: "House Chests and Shared Storage",
+        },
+      ]}
+    />
 
     <div id="furniture-workstations" class="space-y-2">
       <h3 class="font-medium text-foreground">Workstations</h3>
@@ -123,14 +126,17 @@
         elsewhere. Each workstation's page lists its recipes.
       </p>
       <p>An Alchemy Workbench requires learned potion recipes.</p>
-      <p>
-        See <MechanicsLink section="crafting#crafting">
-          Crafting at a Station
-        </MechanicsLink>,
-        <a href="/professions/cooking" class="reference-link">Cooking</a>, and
-        <a href="/professions/alchemy" class="reference-link">Alchemy</a>.
-      </p>
       {@render furnitureTable(byRole("workstation"))}
+      <SeeAlso
+        links={[
+          {
+            href: "/mechanics/crafting#crafting",
+            label: "Crafting at a Station",
+          },
+          { href: "/professions/cooking", label: "Cooking" },
+          { href: "/professions/alchemy", label: "Alchemy" },
+        ]}
+      />
     </div>
 
     <div id="furniture-chests" class="space-y-2">
@@ -261,9 +267,6 @@
       a bite. Select their appearances in the wardrobe to receive the bonus.
     </p>
     <p>All three add 6% to the catch chance.</p>
-    <p>
-      See <a href="/professions/fishing" class="reference-link"> Fishing </a> for
-      the separate catch checks.
-    </p>
+    <SeeAlso links={[{ href: "/professions/fishing", label: "Fishing" }]} />
   </MechanicsSection>
 </MechanicsPage>

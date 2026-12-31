@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import { compassionHealingBonus } from "#lib/calculation/virtues.ts";
   import { bonusRange, virtueHref } from "#lib/virtues/display.ts";
   import { formatPercent, formatNumber } from "#lib/utils/format.ts";
@@ -30,11 +31,12 @@
       )} Damage beyond the target's remaining Hit Points still counts. Lifetap healing
       bonuses, such as
       <a href="/skills/lich_shroud" class="reference-link"> Lich Shroud </a>'s,
-      multiply the healing. See
-      <a class="reference-link" href="/mechanics/combat#lifetap"> lifetap </a>.
-      The attacker's
+      multiply the healing. The attacker's
       <a href={virtueHref("compassion")} class="reference-link"> Compassion </a>
       blessing adds {bonusRange(compassionHealingBonus)} to the healing.
     </p>
+    <SeeAlso
+      links={[{ href: "/mechanics/combat#lifetap", label: "Lifetap" }]}
+    />
   </div>
 {/if}

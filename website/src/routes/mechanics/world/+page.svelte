@@ -1,7 +1,7 @@
 <script lang="ts">
   import MechanicsPage from "#lib/components/mechanics/MechanicsPage.svelte";
   import MechanicsSection from "#lib/components/mechanics/MechanicsSection.svelte";
-  import MechanicsLink from "#lib/components/MechanicsLink.svelte";
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import { seasonDates } from "#lib/data/seasonal-events.ts";
 </script>
 
@@ -63,16 +63,12 @@
     </p>
     <!-- Source: server-scripts/Player.cs:OnDeath,UserCode_TargetRpcPlayerHardcoreDeath — Hardcore death deletes the character instead of saving it for ordinary respawn. -->
     <p>
-      <span class="block">
-        Hardcore death deletes that character instead of allowing a normal
-        respawn.
-      </span>
-      <span class="block">
-        See <MechanicsLink section="death#death">
-          Death and Remains
-        </MechanicsLink> for the normal death rules.
-      </span>
+      Hardcore death deletes that character instead of allowing a normal
+      respawn.
     </p>
+    <SeeAlso
+      links={[{ href: "/mechanics/death#death", label: "Death and Remains" }]}
+    />
   </MechanicsSection>
 
   <MechanicsSection id="exploration">
@@ -116,16 +112,7 @@
       <span class="block">The game doesn't save the zoom.</span>
     </p>
     <!-- Source: server-scripts/Monster.cs:EventTimeSpawn,UpdateServer_DEAD — some monsters only spawn within their configured in-game hour window. -->
-    <p>
-      <span class="block">
-        Some monsters appear only during specific in-game hours.
-      </span>
-      <span class="block">
-        See <MechanicsLink section="monster-spawns#spawn-windows">
-          spawn windows
-        </MechanicsLink> for their timing rules.
-      </span>
-    </p>
+    <p>Some monsters appear only during specific in-game hours.</p>
     <!-- Source: server-scripts/UIMap.cs:Update,mapButton — Temple of Valaark replaces the standard map with a special image and hides the player marker and the minimap zoom buttons. -->
     <p>
       <span class="block">
@@ -138,6 +125,14 @@
         it.
       </span>
     </p>
+    <SeeAlso
+      links={[
+        {
+          href: "/mechanics/monster-spawns#spawn-windows",
+          label: "Day and Night Spawns",
+        },
+      ]}
+    />
   </MechanicsSection>
 
   <MechanicsSection id="map-notes">
@@ -296,9 +291,11 @@
   <MechanicsSection id="seasonal-events">
     <p>
       Halloween runs from {seasonDates("halloween")} and the Winter Festival from
-      {seasonDates("christmas")}, by UTC date. See
-      <MechanicsLink section="seasonal-events">Seasonal Events</MechanicsLink>
-      for Double XP, seasonal monsters and visitors, and seasonal shops.
+      {seasonDates("christmas")}, by UTC date. The events bring Double XP,
+      seasonal monsters and visitors, and seasonal shops.
     </p>
+    <SeeAlso
+      links={[{ href: "/mechanics/seasonal-events", label: "Seasonal Events" }]}
+    />
   </MechanicsSection>
 </MechanicsPage>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import { formatPercent } from "#lib/utils/format.ts";
   import { getMechanicsContext } from "./context";
 
@@ -23,7 +24,10 @@
         preserveNonzero: true,
       })} more.
     {/if}
-    See
-    <a href="/mechanics/bard#songs" class="reference-link"> Bard Songs </a>.
   </p>
+  <SeeAlso
+    links={[
+      { href: "/mechanics/bard#songs", label: "Bard Songs and Moving Auras" },
+    ]}
+  />
 </div>

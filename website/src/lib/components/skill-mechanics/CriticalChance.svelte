@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import { statName, formatStat } from "#lib/stats.ts";
   import * as fmt from "#lib/calculation/format.ts";
   import { getMechanicsContext } from "./context";
@@ -23,10 +24,10 @@
         : ""}. Total Critical Strike
       {amount < 0 ? "cannot fall below 0%" : "cannot exceed 70%"}.
     </span>
-    <span class="block">
-      See <a class="reference-link" href="/mechanics/combat#critical-hits">
-        critical hits
-      </a> for the extra damage.
-    </span>
   </p>
+  <SeeAlso
+    links={[
+      { href: "/mechanics/combat#critical-hits", label: "Critical Hits" },
+    ]}
+  />
 </div>

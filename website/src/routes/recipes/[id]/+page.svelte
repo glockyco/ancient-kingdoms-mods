@@ -10,6 +10,7 @@
   import Seo from "#lib/components/Seo.svelte";
   import MechanicsLink from "#lib/components/MechanicsLink.svelte";
   import ObtainabilityTree from "#lib/components/ObtainabilityTree.svelte";
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import TopicTile from "#lib/icons/TopicTile.svelte";
   import type { Topic } from "#lib/icons/topics.ts";
   import { IconBadge } from "#lib/components/ui/icon-badge/index.ts";
@@ -148,13 +149,13 @@
       <!-- Source: server-scripts/ArrowBatch.cs:Cost,Maximum; UICraftingStation.cs:Craft — the station asks for a quantity up to 999, one ore and one reagent per 100 arrows rounded up, and no Craft All. -->
       <p class="text-sm text-muted-foreground">
         Upgrade up to 999 arrows at once. One of each listed ore or reagent
-        covers up to 100 arrows. For 101 arrows, you need 2 of each. See <a
-          href="/mechanics/crafting#arrows"
-          class="reference-link"
-        >
-          how arrow upgrades work
-        </a>.
+        covers up to 100 arrows. For 101 arrows, you need 2 of each.
       </p>
+      <SeeAlso
+        links={[
+          { href: "/mechanics/crafting#arrows", label: "Upgrading Arrows" },
+        ]}
+      />
     {/if}
   </div>
 

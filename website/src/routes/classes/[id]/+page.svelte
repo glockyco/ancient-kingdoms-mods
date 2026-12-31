@@ -28,6 +28,7 @@
   import PageHeader from "#lib/components/page/PageHeader.svelte";
   import PageSection from "#lib/components/page/PageSection.svelte";
   import ItemLink from "#lib/components/ItemLink.svelte";
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import QuestTypeBadge from "#lib/components/QuestTypeBadge.svelte";
   import QuestFlagBadges from "#lib/components/QuestFlagBadges.svelte";
   import {
@@ -981,12 +982,14 @@
       {data.class.description}
     </p>
 
-    <p class="text-muted-foreground">
-      See the
-      <a href="/mercenaries/{data.class.id}_mercenary" class="reference-link">
-        {data.class.name} Mercenary
-      </a> page.
-    </p>
+    <SeeAlso
+      links={[
+        {
+          href: `/mercenaries/${data.class.id}_mercenary`,
+          label: `${data.class.name} Mercenary`,
+        },
+      ]}
+    />
   </div>
 
   <!-- Sibling Navigation Bar -->

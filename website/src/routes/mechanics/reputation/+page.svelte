@@ -2,6 +2,7 @@
   import MechanicsPage from "#lib/components/mechanics/MechanicsPage.svelte";
   import MechanicsSection from "#lib/components/mechanics/MechanicsSection.svelte";
   import ScrollRegion from "#lib/components/ScrollRegion.svelte";
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import { honestyGainBonus } from "#lib/calculation/virtues.ts";
   import { bonusRange, virtueHref } from "#lib/virtues/display.ts";
   import { formatNumber } from "#lib/utils/format.ts";
@@ -228,10 +229,9 @@
     <!-- Source: server-scripts/Npc.cs:InteractNpc; PlayerQuests.cs:MeetsFactionRequirements; ScriptableQuest.cs:factionsRequirements — NPC services refuse standing strictly below −500, while quest requirements compare the named faction's raw value. -->
     <p>
       Quests may require reputation with a faction other than their quest
-      giver's. See <a href="#unlocks" class="reference-link">
-        reputation requirements
-      </a> for access to quests and services.
+      giver's.
     </p>
+    <SeeAlso links={[{ href: "#unlocks", label: "What Reputation Unlocks" }]} />
   </MechanicsSection>
 
   <MechanicsSection id="monsters">
