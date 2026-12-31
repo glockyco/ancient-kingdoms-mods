@@ -81,8 +81,10 @@ public static class ModCheck
         }
     }
 
+    // Harmony also takes a method for a hook by its name alone.
     private static bool IsPatchMethod(MethodDefinition method) =>
-        method.CustomAttributes.Any(attribute => attribute.AttributeType.Name is "HarmonyPrefix" or "HarmonyPostfix" or "HarmonyFinalizer");
+        method.Name is "Prefix" or "Postfix" or "Finalizer"
+        || method.CustomAttributes.Any(attribute => attribute.AttributeType.Name is "HarmonyPrefix" or "HarmonyPostfix" or "HarmonyFinalizer");
 
     // Harmony hands a parameter over by its name, or by its position as __0, __1 and so on.
     private static ParameterDefinition? Parameter(MethodDefinition method, string name) =>

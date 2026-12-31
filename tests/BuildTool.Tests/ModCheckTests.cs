@@ -65,10 +65,18 @@ public sealed class ModCheckTests : IDisposable
         Assert.Contains("Player.Hit", Assert.Single(result.Problems));
     }
 
-    private ModCheckResult Check(Action<TypeDefinition> change)
+    [Fact]
+    public void ChecksAHookThatHarmonyFindsByItsName()
+    {
+        var result = Check(player => Method(player, "Hit").Parameters[0].Name = "damage", attributed: false);
+
+        Assert.Contains("Player.Hit", Assert.Single(result.Problems));
+    }
+
+    private ModCheckResult Check(Action<TypeDefinition> change, bool attributed = true)
     {
         var built = WriteGame(_root, _ => { });
-        var mod = WriteMod(built);
+        var mod = WriteMod(built, attributed);
         var installed = Directory.CreateDirectory(Path.Combine(_root, "installed")).FullName;
         WriteGame(installed, change);
         return ModCheck.Run(mod, installed);
@@ -87,7 +95,7 @@ public sealed class ModCheckTests : IDisposable
         return path;
     }
 
-    private string WriteMod(string gamePath)
+    private string WriteMod(string gamePath, bool attributed)
     {
         using var game = AssemblyDefinition.ReadAssembly(gamePath);
         var player = game.MainModule.GetType("Player");
@@ -112,7 +120,7 @@ public sealed class ModCheckTests : IDisposable
         target.ConstructorArguments.Add(new CustomAttributeArgument(module.TypeSystem.String, "Hit"));
         hook.CustomAttributes.Add(target);
         var method = NewMethod(module, "Prefix", "amount");
-        method.CustomAttributes.Add(new CustomAttribute(prefixConstructor));
+        if (attributed) method.CustomAttributes.Add(new CustomAttribute(prefixConstructor));
         method.Body.Instructions.Insert(0, Instruction.Create(OpCodes.Ldc_I4_1));
         method.Body.Instructions.Insert(1, Instruction.Create(OpCodes.Call, module.ImportReference(Method(player, "Heal"))));
         hook.Methods.Add(method);
