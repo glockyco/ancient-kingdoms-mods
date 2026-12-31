@@ -18,7 +18,7 @@ export interface BossTip {
 }
 
 /** The game version for which the posts were last read. A test fails after an update until someone checks them. */
-export const TIPS_READ_FOR = "0.10.9.6";
+export const TIPS_READ_FOR = "0.10.9.7";
 
 const HELP = "1328122588005662801";
 const TAVERN = "901387548516044801";
