@@ -96,6 +96,10 @@ class Comparison:
         ).fetchone()
         return row[0], row[1]
 
+    def _rows(self, schema: str, table: str) -> int:
+        query = f'SELECT COUNT(*) FROM {schema}."{table}"'
+        return self.conn.execute(query).fetchone()[0]
+
     def warnings(self) -> list[str]:
         """Changes that a broken export or loader causes more often than a patch does."""
         found: list[str] = []
@@ -112,6 +116,10 @@ class Comparison:
                     found.append(f"{domain}: pictures gone for {_some(ids)}")
             elif gone and _has_name(gone[0]):
                 found.append(f"{table}: gone {_some([row['name'] for row in gone])}")
+            elif gone:
+                rows, old_rows = self._rows("main", table), self._rows("old", table)
+                if rows < old_rows:
+                    found.append(f"{table}: {rows} rows, before {old_rows}")
             for column in values:
                 old_filled, old_distinct = self._spread("old", table, column)
                 filled, distinct = self._spread("main", table, column)
