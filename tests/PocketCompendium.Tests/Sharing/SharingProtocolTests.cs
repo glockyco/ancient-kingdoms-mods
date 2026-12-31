@@ -50,6 +50,19 @@ public sealed class SharingProtocolTests
     }
 
     [Fact]
+    public void A_living_monster_goes_out_once_and_again_only_when_its_state_changes()
+    {
+        var rules = new SpawnRules(SpawnOrigin.Placed, 1800, 300, 1f, 0, 0, summoned: false);
+        var reading = new HostReading { Present = true, Started = true, Alive = true };
+        var up = SpawnResolver.Host(rules, reading, 1000.0);
+
+        Assert.True(SharingProtocol.Same(up, SpawnResolver.Host(rules, reading, 1000.5)));
+
+        reading.Engaged = true;
+        Assert.False(SharingProtocol.Same(up, SpawnResolver.Host(rules, reading, 1001.0)));
+    }
+
+    [Fact]
     public void A_snapshot_of_every_monster_splits_into_messages_of_a_few_kilobytes()
     {
         var states = new List<KeyValuePair<string, TrackedState>>();

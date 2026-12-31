@@ -12,7 +12,7 @@ namespace PocketCompendium.Core.Feedback;
 /// it: "World markers stopped" over "An error turned it off.", with Report, and Turn on again where
 /// that works. It sits on the panel layer and moves, locks and resets like a panel. The settings'
 /// example shows the same card with example text, so a player can place it before anything stops.
-/// Several stops share the card's place, newest first.
+/// A message takes the place first, and several stops share it, newest first.
 /// </summary>
 internal sealed class NoticeCard
 {
@@ -20,15 +20,19 @@ internal sealed class NoticeCard
     private const float TextX = 66f;
     private const float CrossSpace = 42f;
 
+    private readonly record struct Message(string Title, string Line, string Button);
+
+    private static readonly Message Example = new("Example: notices show here", "Drag this card where you want it.", "Done");
+
     private static readonly Color Background = new(0.047f, 0.059f, 0.082f, 1f);
     private static readonly Color Outline = new(1f, 1f, 1f, 0.10f);
     private static readonly Color StopRing = new(1f, 0.416f, 0.302f, 0.16f);
-    private static readonly Color ExampleRing = new(0.906f, 0.698f, 0.290f, 0.16f);
+    private static readonly Color MessageRing = new(0.906f, 0.698f, 0.290f, 0.16f);
 
     private readonly PanelHost _host;
     private readonly List<IStoppable> _stops = new();
     private readonly List<RectTransform> _dragHandles = new();
-    private bool _example;
+    private readonly List<Message> _messages = new();
     private string _shown;
     private RectTransform _body;
     private ButtonView _primary;
@@ -52,7 +56,13 @@ internal sealed class NoticeCard
     /// <summary>The stops the player hasn't closed yet, oldest first.</summary>
     public IReadOnlyList<IStoppable> Waiting => _stops;
 
-    public void ShowExample() => _example = true;
+    public void ShowExample()
+    {
+        if (!_messages.Contains(Example)) _messages.Add(Example);
+    }
+
+    /// <summary>Tells the player something once, until they close it.</summary>
+    public void Tell(string title, string line) => _messages.Add(new Message(title, line, "OK"));
 
     public void Destroy() => _host.Destroy();
 
@@ -61,7 +71,8 @@ internal sealed class NoticeCard
         // A feature turned on again from its settings row needs its card no more.
         _stops.RemoveAll(stop => !stop.Failed);
         var part = _stops.Count > 0 ? _stops[_stops.Count - 1] : null;
-        if (!inWorld || (!_example && part == null))
+        Message? message = _messages.Count > 0 ? _messages[^1] : null;
+        if (!inWorld || (message == null && part == null))
         {
             _host.SetVisible(false);
             return;
@@ -69,13 +80,14 @@ internal sealed class NoticeCard
 
         _host.Create();
         _host.SetVisible(true);
-        string shown = _example ? "\nexample" : part.Title + "\n" + part.CanTurnOnAgain;
-        if (shown != _shown) Build(part);
+        string shown = message != null ? "\n" + message.Value.Title : part.Title + "\n" + part.CanTurnOnAgain;
+        if (shown != _shown) Build(message, part);
+        _shown = shown;
 
         _host.UpdateGrip();
         if (_primary.Update())
         {
-            if (_example) _example = false;
+            if (message != null) _messages.Remove(message.Value);
             else ReportAction.Open();
         }
         else if (_secondary != null && _secondary.Update())
@@ -85,22 +97,20 @@ internal sealed class NoticeCard
         }
         else if (Pointer.Clicked(_close))
         {
-            if (_example) _example = false;
+            if (message != null) _messages.Remove(message.Value);
             else _stops.Remove(part);
         }
 
         _host.Update(_dragHandles);
     }
 
-    private void Build(IStoppable part)
+    private void Build(Message? message, IStoppable part)
     {
         if (_body != null) Object.Destroy(_body.gameObject);
-        _shown = _example ? "\nexample" : part.Title + "\n" + part.CanTurnOnAgain;
 
-        string title = _example ? "Example: notices show here" : part.Title + " stopped";
-        string line = _example ? "Drag this card where you want it." : "An error turned it off.";
-        string primary = _example ? "Done" : "Report";
-        string secondary = !_example && part.CanTurnOnAgain ? "Turn on again" : null;
+        bool stop = message == null;
+        var (title, line, primary) = message ?? new Message(part.Title + " stopped", "An error turned it off.", "Report");
+        string secondary = stop && part.CanTurnOnAgain ? "Turn on again" : null;
 
         _body = HudFactory.Rect("card", _host.Rect).GetComponent<RectTransform>();
         float textWidth = Width - TextX - CrossSpace;
@@ -118,14 +128,14 @@ internal sealed class NoticeCard
         background.raycastTarget = true;
         var frame = HudFactory.Sliced("frame", _body, Shapes.RoundedOutline, Outline, cornerScale: 0.5f);
         HudFactory.Stretch(frame, Vector2.zero, Vector2.zero);
-        var accent = HudFactory.Tinted("accent", _body, Shapes.Fade, _example ? Theme.Gold : Theme.Cast);
+        var accent = HudFactory.Tinted("accent", _body, Shapes.Fade, stop ? Theme.Cast : Theme.Gold);
         accent.type = Image.Type.Simple;
         accent.preserveAspect = false;
         HudFactory.TopLeft(accent, 3f, 0f, Width - 6f, 2f);
 
-        var disc = HudFactory.Tinted("disc", _body, Shapes.Disc, _example ? ExampleRing : StopRing);
+        var disc = HudFactory.Tinted("disc", _body, Shapes.Disc, stop ? StopRing : MessageRing);
         HudFactory.TopLeft(disc, 18f, 18f, 36f, 36f);
-        var icon = HudFactory.Tinted("icon", disc.rectTransform, _example ? Icons.Info : Icons.CircleAlert, _example ? Theme.Ready : Theme.Cast);
+        var icon = HudFactory.Tinted("icon", disc.rectTransform, stop ? Icons.CircleAlert : Icons.Info, stop ? Theme.Cast : Theme.Ready);
         HudFactory.TopLeft(icon, 8f, 8f, 20f, 20f);
 
         var titleLabel = HudFactory.Label("title", _body, 15.5f, Theme.Text, Align.Left, bold: true);

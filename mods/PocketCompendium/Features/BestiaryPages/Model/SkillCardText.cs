@@ -16,13 +16,18 @@ internal static class SkillCardText
         var recipients = Recipients(skill);
         if (skill.Damage.HasValue)
         {
-            var hit = $"Deals {SkillText.Number(skill.Damage.Value)}{Type(e.damage_type)} damage to {recipients}";
+            var damage = $"{SkillText.Number(skill.Damage.Value)}{Type(e.damage_type)} damage to {recipients}";
+            var hit = skill.FiresVolley
+                ? $"Fires {SkillText.Number(e.number_projectiles)} projectiles that each deal {damage}"
+                : "Deals " + damage;
             // Source: server-scripts/AreaDamageSkill.cs:Apply. An area projectile never receives lifetapPercent.
             if (!(e.skill_type == "area_damage" && e.area_projectile) && Value(e.lifetap_percent) > 0)
                 hit += Value(e.lifetap_percent) == 1
                     ? $", which heals {monsterName} by the damage dealt"
                     : $", which heals {monsterName} by {SkillText.Percent(Value(e.lifetap_percent))} of the damage dealt";
             sentences.Add(hit + ".");
+            if (skill.FiresVolley)
+                sentences.Add($"A single target takes all {SkillText.Number(e.number_projectiles)} ({SkillText.Number(skill.SingleTargetDamage.Value)} damage).");
         }
         // Source: server-scripts/Combat.cs:DealDamageAt. The game rolls stun, then fear, then knockback,
         // in the order of MonsterSkillFacts.Controls, and a hit applies at most one.

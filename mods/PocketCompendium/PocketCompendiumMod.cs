@@ -1,7 +1,9 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using AncientKingdomsMods.Shared;
 using MelonLoader;
+using MelonLoader.Utils;
 using PocketCompendium.Core;
 using PocketCompendium.Core.Feedback;
 using PocketCompendium.Core.Features;
@@ -27,7 +29,7 @@ using PocketCompendium.Features.Sharing;
 using PocketCompendium.Features.SkillbarBuffs;
 using PocketCompendium.Features.WorldMarkers;
 
-[assembly: MelonInfo(typeof(PocketCompendium.PocketCompendiumMod), "Pocket Compendium", "1.8.3", "WoW_Much")]
+[assembly: MelonInfo(typeof(PocketCompendium.PocketCompendiumMod), "Pocket Compendium", "1.8.4", "WoW_Much")]
 [assembly: MelonGame("ancientpixels", "ancientkingdoms")]
 [assembly: HarmonyDontPatchAll]
 
@@ -106,6 +108,7 @@ public sealed class PocketCompendiumMod : MelonMod
         var general = new GeneralSettings(bestiaryPages.EarlierUndiscoveredMonsters);
         _layout = new LayoutSettings();
         _noticeCard = new NoticeCard(_layout.Page);
+        SetAsideDamagedSettings();
         _layout.Page.Action(
             "Notices",
             "Show example",
@@ -142,6 +145,31 @@ public sealed class PocketCompendiumMod : MelonMod
         _stopMessagesPart = Part("Stop messages", ShowStopMessages);
 
         LoggerInstance.Msg($"Pocket Compendium {Info.Version}, build {build}. Switched on: {_features.SwitchedOn()}. {_layout.SettingsKey.Value} opens the settings.");
+    }
+
+    private void SetAsideDamagedSettings()
+    {
+        // Found by name, because a compiled reference would tie the mod to the Tomlet of one MelonLoader.
+        var parse = System.Type.GetType("Tomlet.TomlParser, Tomlet")?.GetMethod("ParseFile")?.CreateDelegate<System.Func<string, object>>();
+        if (parse == null)
+        {
+            Log.Warning("Could not check MelonPreferences.cfg, because this MelonLoader reads it another way.");
+            return;
+        }
+
+        try
+        {
+            string kept = DamagedSettings.SetAside(Path.Combine(MelonEnvironment.UserDataDirectory, "MelonPreferences.cfg"), parse);
+            if (kept == null) return;
+            Log.Warning($"MelonPreferences.cfg was damaged and is now {kept}. Settings save again from the next start.");
+            _noticeCard.Tell(
+                "Your mod settings were reset",
+                $"The settings file was damaged. Restart the game before you change a setting, or the change is lost. The old file is {kept} in the UserData folder.");
+        }
+        catch (System.Exception e) when (e is IOException or System.UnauthorizedAccessException)
+        {
+            Log.Warning("Could not rename the damaged MelonPreferences.cfg: " + e.Message);
+        }
     }
 
     private FramePart Part(string title, System.Action update, System.Action cleanUp = null)

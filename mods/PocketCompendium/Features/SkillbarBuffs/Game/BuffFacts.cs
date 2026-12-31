@@ -80,7 +80,7 @@ internal sealed class BuffFacts
     {
         var buff = data.TryCast<BuffSkill>();
         if (buff == null || rank <= 0 || GameFrames(buff)) return null;
-        float duration = buff.buffTime.Get(rank);
+        float duration = buff.GetBuffDuration(rank);
         // A cleanse or dispel acts at once and leaves nothing on anyone.
         if (duration <= 0f || buff.isCleanseSpell) return null;
 

@@ -79,8 +79,23 @@ public sealed class UpdateClientTests
         using var client = new UpdateClient("https://example.test", key.Public, site);
         var list = await client.FetchListAsync(TestContext.Current.CancellationToken);
 
-        await Assert.ThrowsAsync<UpdateException>(() =>
+        var error = await Assert.ThrowsAsync<UpdateException>(() =>
             client.FetchFileAsync(list.List.Find(ModList.PocketCompendiumId)!, TestContext.Current.CancellationToken));
+        // With an inner exception, Pocket Compendium would offer the same file again.
+        Assert.Null(error.InnerException);
+    }
+
+    [Fact]
+    public async Task A_file_that_does_not_arrive_keeps_the_connection_error_so_the_offer_stays()
+    {
+        var (site, key) = Site();
+        using var client = new UpdateClient("https://example.test", key.Public, site);
+        var list = await client.FetchListAsync(TestContext.Current.CancellationToken);
+        site.Files.Remove("/mods/PocketCompendium.dll");
+
+        var error = await Assert.ThrowsAsync<UpdateException>(() =>
+            client.FetchFileAsync(list.List.Find(ModList.PocketCompendiumId)!, TestContext.Current.CancellationToken));
+        Assert.NotNull(error.InnerException);
     }
 
     [Fact]

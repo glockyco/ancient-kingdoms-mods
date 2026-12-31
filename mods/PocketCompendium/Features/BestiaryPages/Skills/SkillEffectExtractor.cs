@@ -28,7 +28,7 @@ internal static class SkillEffectExtractor
 
         PopulateDamage(skill, input);
         PopulateHeal(skill, input);
-        PopulateBonus(skill, input);
+        PopulateBonus(skill, input, runtimeLevel);
         PopulateSummon(skill, input);
 
         input.ResolveAtLevel(runtimeLevel);
@@ -71,6 +71,10 @@ internal static class SkillEffectExtractor
             input.affects_random_target = areaDamageSkill.affectsRandomTarget;
             input.area_projectile = areaDamageSkill.projectile != null;
         }
+
+        var frontalProjectilesSkill = skill.TryCast<FrontalProjectilesSkill>();
+        if (frontalProjectilesSkill != null)
+            input.number_projectiles = frontalProjectilesSkill.numberProjectiles;
 
         input.monster_damage_terms = MonsterDamageTerms(skill, input.skill_type, input.damage_type);
 
@@ -123,7 +127,7 @@ internal static class SkillEffectExtractor
         input.is_balance_health = healSkill.isBalanceHealth;
     }
 
-    private static void PopulateBonus(ScriptableSkill skill, SkillEffectInput input)
+    private static void PopulateBonus(ScriptableSkill skill, SkillEffectInput input, int runtimeLevel)
     {
         var bonusSkill = skill.TryCast<BonusSkill>();
         if (bonusSkill == null)
@@ -133,7 +137,7 @@ internal static class SkillEffectExtractor
         // no buff, so its stat fields go unused, as build-pipeline's skill fixups also treat them.
         if (skill.TryCast<BuffSkill>()?.isDispel != true)
             PopulateStats(bonusSkill, input);
-        PopulateBuff(skill, input);
+        PopulateBuff(skill, input, runtimeLevel);
     }
 
     private static void PopulateStats(BonusSkill bonusSkill, SkillEffectInput input)
@@ -176,13 +180,12 @@ internal static class SkillEffectExtractor
         input.heal_on_hit_percent = new LinearValue(bonusSkill.healOnHitPercent.baseValue, bonusSkill.healOnHitPercent.bonusPerLevel);
     }
 
-    private static void PopulateBuff(ScriptableSkill skill, SkillEffectInput input)
+    private static void PopulateBuff(ScriptableSkill skill, SkillEffectInput input, int runtimeLevel)
     {
         var buffSkill = skill.TryCast<BuffSkill>();
         if (buffSkill != null)
         {
-            input.duration_base = buffSkill.buffTime.baseValue;
-            input.duration_per_level = buffSkill.buffTime.bonusPerLevel;
+            input.duration_base = buffSkill.GetBuffDuration(runtimeLevel);
             input.is_permanent = buffSkill.isPermanent;
             input.is_poison_debuff = buffSkill.isPoisonDebuff;
             input.is_fire_debuff = buffSkill.isFireDebuff;

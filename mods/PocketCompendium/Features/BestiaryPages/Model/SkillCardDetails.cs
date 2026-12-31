@@ -72,7 +72,7 @@ internal static class SkillCardDetails
         var text = skill.Shape switch
         {
             // Source: server-scripts/FrontalProjectilesSkill.cs:Apply fires a set number of projectiles at targets in the square.
-            SkillShape.FrontalSquare when skill.Effect.skill_type == "frontal_projectiles" => $"Fires projectiles at targets in a {SkillText.Yards(skill.Reach)} square in front of {monsterName}.",
+            SkillShape.FrontalSquare when skill.Effect.skill_type == "frontal_projectiles" => $"Fires {(skill.FiresVolley ? SkillText.Number(skill.Effect.number_projectiles) + " " : "")}projectiles at targets in a {SkillText.Yards(skill.Reach)} square in front of {monsterName}.",
             SkillShape.FrontalSquare => $"Hits everyone in a {SkillText.Yards(skill.Reach)} square in front of {monsterName}.",
             SkillShape.AroundCaster when skill.Effect.skill_type is "area_buff" or "area_heal" => $"Affects {monsterName} and every monster within {SkillText.Yards(skill.Reach)}.",
             // Source: server-scripts/AreaDamageSkill.cs:Apply replaces the area targets with one random target.
@@ -93,14 +93,15 @@ internal static class SkillCardDetails
     private static string Damage(MonsterSkillFacts skill)
     {
         var type = string.IsNullOrEmpty(skill.Effect.damage_type) ? "Physical" : skill.Effect.damage_type;
-        var text = $"Skill Damage: {SkillText.Number(skill.Damage.Value)} {type.ToLowerInvariant()}.";
+        var text = $"Skill Damage: {SkillText.Number(skill.Damage.Value)} {type.ToLowerInvariant()}"
+            + (skill.FiresVolley ? $" per projectile. A single target takes all {SkillText.Number(skill.Effect.number_projectiles)}, {SkillText.Number(skill.SingleTargetDamage.Value)} in total." : ".");
         // Source: server-scripts/Combat.cs:DealDamageAt,blockChance,GetProbResistMeleeDamage,GetProbResistMagic.
         // The other elements resist as Magic does. A Mana Burn skill skips the roll and the reduction.
         if (skill.Effect.is_manaburn_skill)
             return text + " Bypasses avoidance, Armor Class and resistance. Random variance, Combat Advantage, the level adjustment and critical hits still apply.";
         if (type == "Physical")
             return text + $" Each point of your Armor Class removes {SkillText.Percent(0.0005)} of it, up to {SkillText.Percent(0.9)}. Physical hits can also be blocked or missed.";
-        return text + $" Each point of your {ResistStat(type)} removes {SkillText.Percent(0.0005)} of it, up to {SkillText.Percent(0.9)}, and adds {SkillText.Percent(0.0005)} to your chance to resist it outright.";
+        return text + $" Each point of your {ResistStat(type)} removes {SkillText.Percent(0.0005)} of it, up to {SkillText.Percent(0.9)}, and adds {SkillText.Percent(0.0005)} to your chance to resist {(skill.FiresVolley ? "each projectile" : "it")} outright.";
     }
 
     private static string Control(ControlEffect control)

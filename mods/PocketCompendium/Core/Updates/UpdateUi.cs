@@ -22,6 +22,12 @@ internal static class UpdateWords
 
     /// <summary>Under a version that is downloaded and waits for the next start.</summary>
     public const string LoadsNextStart = "It loads the next time you start the game.";
+
+    /// <summary>Under a version that is out, after a click on Install.</summary>
+    public const string Downloading = "Downloading it now.";
+
+    /// <summary>Under a version that is out, when the click on Install lost the connection.</summary>
+    public const string DownloadFailed = "Couldn't download it. Try again.";
 }
 
 /// <summary>Drawing shared by the start-screen card, the first-start question and the Updates page.</summary>
