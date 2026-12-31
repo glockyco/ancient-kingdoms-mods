@@ -65,6 +65,8 @@ jobs:
         run: pnpm --filter website check
       - name: Tests
         run: pnpm --filter website test:nodb
+      - name: Tests of the repository scripts
+        run: pnpm test:scripts
       - name: Unused exports and dependencies
         run: pnpm exec knip
 
