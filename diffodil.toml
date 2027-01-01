@@ -18,3 +18,16 @@ files = [
   "website/src/**/*.ts",
 ]
 exclude = ["**/tests/**", "**/*.test.ts", "**/obj/**", "**/generated/**"]
+
+# `compendium save` puts the export of each build here.
+[data]
+export = "~/Documents/game-data/ancient-kingdoms/{build}/export"
+
+[[data.ignore]]
+tables = ["manifest", "manifest.files"]
+reason = "The times, sizes and checksums are different in every export."
+
+[[data.ignore]]
+tables = ["stats.non_stat_fields"]
+columns = ["stats.stats.fields"]
+reason = "This comes from the exporter's own StatCatalog.cs and not from the game."

@@ -16,7 +16,7 @@ Before Steam replaces the game, save the old version:
 
 - Run `diffodil keep`. It saves the server code of the installed build in Diffodil's own folder on this computer, where `diffodil check` finds it.
 - Copy the game's folder without saves and mods. On the maintainer's Mac the copies are in `.local/game/client-<version>`.
-- Copy the active session from `exported-data/sessions/` to a dated folder outside the repository, and put `website/data/published.db` beside it. That is the database of the published site. The export deletes older sessions, and the raw data of an old game version can't be exported again.
+- Run `uv run compendium save`. It saves the active export and `website/data/published.db`, the database of the published site, in `~/Documents/game-data/ancient-kingdoms/<Steam build>/`. Make sure that it names the published version and doesn't leave out the database. The export deletes older sessions, and the raw data of an old game version can't be exported again.
 
 On the maintainer's Mac, `.local/game/VERSIONS.md` lists every kept version with its build number and its place. Add new copies there by hand.
 
@@ -38,7 +38,7 @@ Confirm the target version in the running client, close the game, and decompile 
 
 The script moves `server-scripts` to the new code and keeps one older version in `.decompiled/`. Its header describes the details. Decompiled code is evidence and never an input of the export.
 
-Save the game files of the new version too. Its server code is saved by `diffodil check` in the next step, and its data after the deploy.
+Save the game files of the new version too. Its server code is saved by `diffodil check` in the next step, and its data after the export in step 3.
 
 ## 2. List what changed
 
@@ -51,7 +51,7 @@ Run `diffodil check` before the export. It compares the server code of the insta
 - `diffodil show <member>` prints one diff, `diffodil show --linked` all changes with a link and `diffodil show --not-linked` the others. `diffodil guide` explains the rest.
 - Without an older build on this computer, name a kept copy of the game, such as `--from 27780548=.local/game/client-0.10.9.6`.
 - It doesn't search `build-pipeline/curated/` or the skills, so search those for old names and numbers yourself.
-- It can't compare the exported data, because `diffodil.toml` names no export. `compendium changes` does that in step 4.
+- It lists the exported data as not checked until the new export is saved in step 3.
 - Its `.diffodil/` folder holds game code and ignores itself in Git.
 
 Read the diff for every game field that DataExporter uses and for every mechanic that the changelog names. Plan the next steps from the list, and mark what you have handled with `diffodil done <member>... --note "<what you did>"`.
@@ -96,14 +96,14 @@ dotnet run --project build-tool check-mod website/static/mods/*.dll
 
 When an exporter reads a changed field, update its model, the exporter, the pipeline's schema and the validation before you export. `build-tool/Commands/CommandCatalog.cs` lists the commands to build, deploy, launch and export.
 
-Bring the private copy to the new version and export there, as [CONTRIBUTING.md](../../../CONTRIBUTING.md#run-the-game-in-a-private-copy) describes. Add `--screenshots` when the map changed. Deploying copies the Release DLLs but doesn't remove old ones. Before every further export, make sure that the old session from step 1 is copied, because the export keeps only the new session and the one it replaced.
+Bring the private copy to the new version and export there, as [CONTRIBUTING.md](../../../CONTRIBUTING.md#run-the-game-in-a-private-copy) describes. Add `--screenshots` when the map changed. Deploying copies the Release DLLs but doesn't remove old ones. Before the first export, make sure that step 1 saved the data of the old version, because the export keeps only the new session and the one it replaced. Run `uv run compendium save` after each export. It replaces an earlier export of the same build. The published database is still the old one, so the command leaves it out.
 
 Check the result:
 
 - The manifest of the new session has to name the target version and build, the intended language and a complete export.
 - Compare the digests of both exports. Then read the changed getters, also when the values are the same. `ScriptableSkill.GetEnergyCost`, for example, can change what a cast costs while the exported cost fields stay the same.
 
-Run `diffodil check` again after the export. It then also checks the mods that you built under `mods/` against the assemblies that MelonLoader generated in the installed game.
+Run `diffodil check` again after the new export is saved. It then also compares the exported data of both builds and names the files that mention a changed entry, which `compendium changes` in step 4 doesn't do. It also checks the mods that you built under `mods/` against the assemblies that MelonLoader generated in the installed game.
 
 ## 4. Fix what is affected and look for new things
 
@@ -209,7 +209,7 @@ Not shown on a page:
 
 Put the old and the new game version above the entries. Below them, add what changed in mods and what you couldn't check, such as a way to get an item that you didn't test in the game.
 
-End with everything that gets published: the push and the merge to `main`, each mod with its version, the MelonLoader build if it changes, and the website. Say that a mod's draft release is published only if it passes its test in the game.
+End with everything that gets published: the push and the merge to `main`, each mod with its version, the MelonLoader build if it changes, and the website. Name the saved data of older versions that gets deleted after that. Say that a mod's draft release is published only if it passes its test in the game.
 
 ## 7. Publish and say that it is up to date
 
@@ -221,4 +221,8 @@ Publish in this order. [CONTRIBUTING.md](../../../CONTRIBUTING.md#publish) has t
 4. Run `pnpm cf-deploy`. It publishes the data, the pages and the new version together.
 5. Open the changed pages, the downloads and the home page on the live site. The banner on the home page has to name the new version and no newer one.
 
-Save the export and the published database of the new version as in step 1. Keep the copies of older versions. The export and `update-server-scripts.sh` delete by themselves what they no longer need.
+Run `uv run compendium save` again, so that the published database of the new version is saved beside its export.
+
+Two versions stay in `~/Documents/game-data/ancient-kingdoms/`, the new one and the one that was published before it. Delete older ones there only when you have checked the new version on the live site, `diffodil done` has no open changes left, and nothing in the repository names the old build as a source.
+
+Keep the older copies of the game's folder. The export and `update-server-scripts.sh` delete by themselves what they no longer need.
