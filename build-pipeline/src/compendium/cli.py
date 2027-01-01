@@ -5,7 +5,7 @@ from pathlib import Path
 import typer
 from rich.console import Console
 
-from compendium.config import load_config
+from compendium.config import get_repo_root, load_config
 
 app = typer.Typer(
     name="compendium",
@@ -116,6 +116,25 @@ def changes(
     if table and (check or accept):
         raise typer.BadParameter("--check and --accept look at every table.")
     raise typer.Exit(changes_cmd.run(ctx.obj, table, check=check, accept=accept))
+
+
+@app.command()
+def save(ctx: typer.Context):
+    """Save the active export and the published database outside the repository.
+
+    A worktree has no data. Name the config.toml of the checkout that has it with --config
+    before the command, and the paths are read from that checkout.
+    """
+    from compendium.commands import save as save_cmd
+    from compendium.session import WrongExportSession
+
+    config: Path | None = ctx.find_root().params["config"]
+    repo_root = config.resolve().parent if config else get_repo_root()
+    try:
+        save_cmd.run(ctx.obj, repo_root)
+    except WrongExportSession as error:
+        console.print(f"[red]Error:[/red] {error}")
+        raise typer.Exit(1) from error
 
 
 citations_app = typer.Typer(
