@@ -1,0 +1,20 @@
+# What Diffodil compares after an update of the game. `diffodil guide` explains every key.
+
+# The server is built with Mono, so its changes come with a C# diff. The client is IL2CPP, which has no C#.
+[game]
+app = 2241380
+folder = "server"
+
+# Mods run in the client and are checked against the assemblies that MelonLoader makes from it. Build them first.
+[mods]
+files = ["mods/*/bin/Release/net6.0/*.dll"]
+
+[text]
+files = [
+  "build-pipeline/src/**/*.py",
+  "build-pipeline/*.sql",
+  "mods/**/*.cs",
+  "website/src/**/*.svelte",
+  "website/src/**/*.ts",
+]
+exclude = ["**/tests/**", "**/*.test.ts", "**/obj/**", "**/generated/**"]
