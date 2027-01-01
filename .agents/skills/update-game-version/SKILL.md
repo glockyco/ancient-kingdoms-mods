@@ -18,6 +18,10 @@ Check the public Steam build for app 2241380 using the [SteamDB patch list](http
 
 If the installed build stays behind, inspect Steam’s download queue and content log first. Allow an active download to finish. A stale client can report the old build as current. Try a normal Steam restart when safe. Ask before stopping unrelated bottle processes or changing Steam caches.
 
+Run `diffodil check` next. It compares the server code of the installed build with the last finished one and lists each changed member with the files that cite, patch or use it, and new fields that the exporter may have to read. `diffodil show <member>` prints one diff, `diffodil show --linked` all changes with a link, and `diffodil guide` explains the rest. Without an older build on this computer, name a kept copy of the game, such as `--from 27780548=.local/game/client-0.10.9.6`. It reads the client's mods only after MelonLoader has regenerated its assemblies, so use `check-mod` in phase 3 for them. Its `.diffodil/` folder holds game code and ignores itself in Git.
+
+Use the list to plan the phases below, and mark what you have handled with `diffodil done <member>... --note "<what you did>"`. Once nothing is open, commit `diffodil.done.json` with the version publication, so that the next patch is compared with this build.
+
 Read focused diffs for every game field used by DataExporter and every mechanic named by the changelog. When a diff touches a cited member, confirm that the member still holds the code its claim describes. Verification compares content, so a passing check proves that the member did not change, not that the claim describes it.
 
 Decompiled scripts are evidence, not export input.
