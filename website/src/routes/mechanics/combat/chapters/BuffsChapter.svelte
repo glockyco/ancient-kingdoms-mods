@@ -304,10 +304,12 @@
     </p>
     <!-- Source: server-scripts/TargetDebuffSkill.cs:Apply; AreaDebuffSkill.cs:Apply — isDecreaseResistsSkill subtracts 30 percentage points. -->
     <p>
-      {@render skillList(resistDebuffs.filter((s) => !s.weapon_effect))} subtract
-      30% from the target's chance to resist them, to at least 0%. So do the weapon
-      effects {@render skillList(resistDebuffs.filter((s) => s.weapon_effect))}.
-      Other debuffs that lower resists get no such bonus.
+      {@render skillList(resistDebuffs.filter((s) => !s.weapon_effect))} are harder
+      to resist. When you use one of these skills, 30% is subtracted from the target's
+      chance to resist that skill, to at least 0%. The weapon effects {@render skillList(
+        resistDebuffs.filter((s) => s.weapon_effect),
+      )} get the same bonus. It does not apply to any other debuffs you use on the
+      target.
     </p>
     <!-- Source: server-scripts/TargetDebuffSkill.cs:Apply; AreaDebuffSkill.cs:ApplyToCandidates; BuffSkill.cs:IgnoreImmuneDebuff,IsDamageOnlyOverTime — immunity accepts pure damage over time with an optional slow, plus resistance-decrease skills and positive Health Regeneration on non-boss monsters. -->
     <p>
