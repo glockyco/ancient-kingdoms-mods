@@ -1,6 +1,7 @@
 import { constants, createHash, createPublicKey, verify } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
+import { getWorkerAssetsDir } from "@cloudflare/build-output-utils";
 
 export function digest(bytes) {
   return createHash("sha256").update(bytes).digest("hex");
@@ -41,6 +42,7 @@ export function verifyModSignature(list, signature, publicKey) {
   }
 }
 
+/** Checks the finished build. GitHub runs this file before the upload. */
 export function verifyBuiltMods(root, assets) {
   const built = join(assets, "mods/manifest.json");
   verifyModSignature(
@@ -72,4 +74,10 @@ export function verifyBuiltMods(root, assets) {
       );
     }
   }
+}
+
+if (import.meta.filename === process.argv[1]) {
+  const root = resolve(import.meta.dirname, "..");
+  verifyBuiltMods(root, getWorkerAssetsDir(root));
+  console.log("The mod list and its signature match the downloads");
 }

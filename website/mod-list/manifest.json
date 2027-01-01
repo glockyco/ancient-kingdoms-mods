@@ -1,0 +1,319 @@
+{
+  "schemaVersion": 2,
+  "mods": [
+    {
+      "id": "field-default-value-hook-fix",
+      "name": "Field Default Value Hook Fix",
+      "version": "1.0.1",
+      "description": "Prevents a game crash caused by an incorrect Il2Cpp method match.",
+      "fileName": "FieldDefaultValueHookFix.dll",
+      "downloadPath": "/mods/1.0.1/FieldDefaultValueHookFix.dll",
+      "sizeBytes": 9216,
+      "sha256": "462e4ce94e4c007875e0287596bcb03c780254d1b133d48fd9f5ccd0d8a6dcb4"
+    },
+    {
+      "id": "pocket-compendium",
+      "name": "Pocket Compendium",
+      "version": "1.8.4",
+      "description": "Quality-of-life features for Ancient Kingdoms: boss timers, buff reminders, monster info, gathering helpers and more.",
+      "fileName": "PocketCompendium.dll",
+      "downloadPath": "/mods/1.8.4/PocketCompendium.dll",
+      "sizeBytes": 919552,
+      "sha256": "2a49ef6b1017834a647f06b811d916e8b73039136d95b3ce3ff8a4f99b5b1c5e",
+      "releases": [
+        {
+          "version": "1.8.4",
+          "changes": [
+            "Counts the heal of a Paladin\u0027s Divine Favor in Fights.",
+            "Shows a Paladin mercenary\u0027s emergency heal under its own name in Fights.",
+            "Fixes damage icons missing in the Skills window after you re-enter a world.",
+            "Fixes the damage of skills that fire several projectiles in the Bestiary.",
+            "Shows when an update is downloading, and lets you try again if it fails.",
+            "Tells you when your settings were reset because the file was damaged."
+          ],
+          "date": "2026-12-31"
+        },
+        {
+          "version": "1.8.3",
+          "changes": [
+            "Fixes skill texts on dispels: virtue blessings and Paladin auras stay.",
+            "Writes Hit Points in skill texts, as the game does.",
+            "Keeps everything else running when one part of the mod stops after an error."
+          ],
+          "date": "2026-12-29"
+        },
+        {
+          "version": "1.8.2",
+          "changes": [
+            "Alerts you to a day or night monster you watch even when you arrive after it appeared.",
+            "Fixes Fights missing damage or healing after Turn on again."
+          ],
+          "date": "2026-12-29"
+        },
+        {
+          "version": "1.8.1",
+          "changes": [
+            "Supports game version 0.10.9.4.",
+            "Fixes clicks on a panel clearing your target."
+          ],
+          "date": "2026-12-28"
+        },
+        {
+          "version": "1.8.0",
+          "changes": [
+            "Supports game version 0.10.9.3 and the Paladin.",
+            "Shows each fight\u0027s damage and healing, and which hits led to a death.",
+            "Combines panels into tabs when you drag one onto another.",
+            "Fixes clicks reaching a panel that lies under another.",
+            "Fixes compact panels hiding their header at the top of the screen."
+          ],
+          "date": "2026-12-27"
+        },
+        {
+          "version": "1.7.3",
+          "changes": [
+            "Fixes the Skills button cutting off its label in Spanish.",
+            "Updates MelonLoader to 0.7.5 if you allow updates. Needs one restart."
+          ],
+          "date": "2026-12-26"
+        },
+        {
+          "version": "1.7.2",
+          "changes": [
+            "Fixes slow connections never finishing a MelonLoader update.",
+            "Fixes slow updates downloading twice.",
+            "Fixes MelonLoader updates in folders with special characters.",
+            "Fixes mods staying off after an interrupted start."
+          ],
+          "date": "2026-12-25"
+        },
+        {
+          "version": "1.7.1",
+          "changes": [
+            "Marks your debuffs on the target instead of shrinking the others.",
+            "Adds an option to show your debuffs beside the target.",
+            "Fixes drop chances for Hunter level and worlds with several players.",
+            "Fixes new drops not being marked right away in the Bestiary.",
+            "Fixes unvisited gathering spots looking ready in other players\u0027 worlds.",
+            "Fixes Sharing needing a rejoin after you turn it on or off.",
+            "Shows Bestiary lore, type and class in your game\u0027s language."
+          ],
+          "date": "2026-12-24"
+        },
+        {
+          "version": "1.7.0",
+          "changes": [
+            "Shows on your skillbar how long buffs and debuffs last.",
+            "Reminds you of missing buffs, food and potions.",
+            "Shows in the Bestiary which monsters summon others.",
+            "Fixes updates installing after you turn them off mid-download."
+          ],
+          "date": "2026-12-24"
+        },
+        {
+          "version": "1.6.7",
+          "changes": [
+            "Supports game version 0.10.8.0."
+          ],
+          "date": "2026-12-22"
+        },
+        {
+          "version": "1.6.6",
+          "changes": [
+            "Fixes Bestiary pages for game version 0.10.7.3."
+          ],
+          "date": "2026-12-17"
+        },
+        {
+          "version": "1.6.5",
+          "changes": [
+            "Starts the game without mods when a game update breaks MelonLoader.",
+            "Installs MelonLoader updates automatically if you allow updates."
+          ],
+          "date": "2026-12-11"
+        },
+        {
+          "version": "1.6.4",
+          "changes": [
+            "Supports game version 0.10.7.0."
+          ],
+          "date": "2026-12-11"
+        },
+        {
+          "version": "1.6.3",
+          "changes": [
+            "Removes a short freeze when you first open the map in a zone."
+          ],
+          "date": "2026-12-08"
+        },
+        {
+          "version": "1.6.2",
+          "changes": [
+            "Updates skill descriptions for game version 0.10.6.3."
+          ],
+          "date": "2026-12-02"
+        },
+        {
+          "version": "1.6.1",
+          "changes": [
+            "Supports game version 0.10.6.0."
+          ],
+          "date": "2026-11-28"
+        },
+        {
+          "version": "1.6.0",
+          "changes": [
+            "Adds a Professions panel.",
+            "Adds a panel menu on the minimap."
+          ],
+          "date": "2026-11-21"
+        },
+        {
+          "version": "1.5.3",
+          "changes": [
+            "Supports the Primal Fatecharm."
+          ],
+          "date": "2026-11-21"
+        },
+        {
+          "version": "1.5.2",
+          "changes": [
+            "Makes augment marks larger and easier to read.",
+            "Shows augment marks on mercenary equipment, in shops and on the skillbar."
+          ],
+          "date": "2026-11-18"
+        },
+        {
+          "version": "1.5.1",
+          "changes": [
+            "Fixes panels being too small or too large on wide screens.",
+            "Keeps tracking bosses and gathering through a Chambers of Chaos run.",
+            "Updates skill descriptions for game version 0.10.4.0."
+          ],
+          "date": "2026-11-14"
+        },
+        {
+          "version": "1.5.0",
+          "changes": [
+            "Adds a list of all herbs, ores, fish and Radiant Sparks.",
+            "Marks the ones you watch on the maps and points to the nearest."
+          ],
+          "date": "2026-11-07"
+        },
+        {
+          "version": "1.4.0",
+          "changes": [
+            "Shows each item\u0027s augment as an icon on its slot."
+          ],
+          "date": "2026-11-05"
+        },
+        {
+          "version": "1.3.2",
+          "changes": [
+            "Fixes the Boss list sometimes stopping with an error."
+          ],
+          "date": "2026-11-05"
+        },
+        {
+          "version": "1.3.1",
+          "changes": [
+            "Fixes the Skills window being too small or too large."
+          ],
+          "date": "2026-11-05"
+        },
+        {
+          "version": "1.3.0",
+          "changes": [
+            "Shows a bar on each monster in the Bestiary that fills as you find its drops.",
+            "Makes panels, windows and hovers follow the game\u0027s Scaling UI setting."
+          ],
+          "date": "2026-11-05"
+        },
+        {
+          "version": "1.2.3",
+          "changes": [
+            "Fixes map tooltips of the Temple of Valaark and Old Valorath.",
+            "Makes automatic updates more reliable."
+          ],
+          "date": "2026-11-05"
+        },
+        {
+          "version": "1.2.2",
+          "changes": [
+            "Fixes automatic updates that downloaded but never installed."
+          ],
+          "date": "2026-11-05"
+        },
+        {
+          "version": "1.2.1",
+          "changes": [
+            "Fixes the Bestiary countdown stopping after you switch Journal tabs."
+          ],
+          "date": "2026-11-05"
+        },
+        {
+          "version": "1.2.0",
+          "changes": [
+            "Shows a dungeon\u0027s bosses when you hover over it on the map."
+          ],
+          "date": "2026-11-05"
+        },
+        {
+          "version": "1.1.1",
+          "changes": [
+            "Fixes tooltips showing up empty after you change servers or log out and back in."
+          ],
+          "date": "2026-11-05"
+        },
+        {
+          "version": "1.1.0",
+          "changes": [
+            "Asks at first start whether to install new versions by itself.",
+            "Shows new versions on the start screen instead of in chat."
+          ],
+          "date": "2026-11-03"
+        },
+        {
+          "version": "1.0.2",
+          "changes": [
+            "Fixes the stutter while walking."
+          ],
+          "date": "2026-11-03"
+        },
+        {
+          "version": "1.0.1",
+          "changes": [
+            "Fixes Map pins and the Bestiary countdown failing after you re-enter a world.",
+            "Fixes the Skills window not opening after you return to the main menu.",
+            "Problem reports include every error, with where in the mod it happened."
+          ],
+          "date": "2026-11-02"
+        },
+        {
+          "version": "1.0.0",
+          "changes": [
+            "First release. It replaces BossTracker, BossSkillTracker and BetterBestiary."
+          ],
+          "date": "2026-11-01"
+        }
+      ]
+    },
+    {
+      "id": "melonloader",
+      "name": "Fixed MelonLoader",
+      "version": "0.7.5",
+      "description": "MelonLoader with the fixes Ancient Kingdoms needs.",
+      "fileName": "AncientKingdoms-MelonLoader-Unity6000.7.zip",
+      "downloadPath": "https://github.com/glockyco/ancient-kingdoms-mods/releases/download/melonloader-build-2/AncientKingdoms-MelonLoader-Unity6000.7.zip",
+      "sizeBytes": 68506624,
+      "sha256": "76ed2dfed7e69240f50f425fdcc4c8c86db2fa98bc86099a277467a12b4e166c",
+      "build": 2,
+      "metadata": [
+        112
+      ],
+      "unity": [
+        "6000.7"
+      ]
+    }
+  ]
+}

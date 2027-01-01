@@ -1,15 +1,17 @@
 /**
  * Writes the sitemap from the pages of a build.
  *
- * A page's date is the day its visible text last changed. The live site is what
- * search engines read, so it holds the earlier dates and the hash of each page's
- * text, and a build that never goes live moves no date.
+ * A page's date is the day its visible text last changed. Each deploy keeps the
+ * sitemap of the live site and the hash of each page's text in the GitHub release
+ * live-site, so a build that never goes live moves no date. GitHub can't read the
+ * files from the live site, where Cloudflare may refuse its servers.
  */
 import { createHash } from "node:crypto";
 import { readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { getWorkerAssetsDir } from "@cloudflare/build-output-utils";
 import { parse } from "node-html-parser";
+import { download } from "./published-data.mjs";
 import { renderedPages } from "./rendered-titles.mjs";
 
 const SITE = "https://ancient-kingdoms.compendiums.org";
@@ -87,12 +89,7 @@ export function fixedRoutes(routes) {
     .map((file) => `${SITE}/${file.replace(/\/?\+page\.svelte$/, "")}`);
 }
 
-async function readLive(file) {
-  const response = await fetch(`${SITE}/${file}`);
-  if (!response.ok)
-    throw new Error(`The live ${file} answers ${response.status}`);
-  return response.text();
-}
+const readLive = async (file) => String(await download("live-site", file));
 
 export async function writeSitemap(root) {
   const assets = getWorkerAssetsDir(root);

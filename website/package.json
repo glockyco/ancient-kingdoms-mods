@@ -8,6 +8,8 @@
     "dev": "vite dev",
     "build": "node scripts/build.mjs",
     "prebuild": "pnpm publish:mods && node scripts/generate-og-image.mjs && pnpm gen:home-counts && pnpm gen:stat-vocabulary && pnpm gen:home-showcase && pnpm exec tsx scripts/build-search-index.ts && node scripts/compress-databases.mjs",
+    "release:data": "node scripts/published-data.mjs release",
+    "install:data": "node scripts/published-data.mjs install",
     "publish:mods": "dotnet run --project ../build-tool publish-mods",
     "generate-og": "node scripts/generate-og-image.mjs",
     "preview": "vite preview",
@@ -29,7 +31,7 @@
     "gen:mod-icons": "node scripts/generate-mod-icons.mjs",
     "cf-deploy": "node scripts/deploy.mjs",
     "cf-deploy:redirect": "wrangler deploy --config wrangler.redirect.toml",
-    "cf-deploy:demo": "pnpm build demo && node scripts/upload-site.mjs demo"
+    "cf-deploy:demo": "node scripts/deploy.mjs --demo"
   },
   "devDependencies": {
     "@cloudflare/build-output-utils": "^1.0.0",

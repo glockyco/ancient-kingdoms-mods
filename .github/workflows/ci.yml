@@ -36,12 +36,8 @@ jobs:
   # `pnpm install --frozen-lockfile` doubles as the drift gate: it fails if the
   # lockfile is out of sync with any package.json.
   #
-  # Prerendering requires website/data/compendium.db, which is generated from
-  # untracked exported data. CI does not run `build`; `cf-deploy` builds before
-  # publishing and stops if the build or prerender link check fails. Database-backed
-  # website suites remain required local verification before a coherent commit.
-  # CI runs the other checks: the committed home-counts module lets svelte-check
-  # and knip run in a clean checkout.
+  # These checks need no data. The job `site` builds the site from the published data
+  # and runs the tests that read the database.
   website:
     name: Website (prettier + lint + check + test + knip)
     runs-on: ubuntu-latest
@@ -132,6 +128,12 @@ jobs:
         run: uv run pytest
       - name: Documentation
         run: uv run compendium docs check
+      - name: Citations
+        run: uv run compendium published
+
+  site:
+    name: Site
+    uses: ./.github/workflows/build-site.yml
 
   # Checks what Renovate cannot: release-age gates for lock file maintenance and
   # versions that must change together across files.
@@ -143,7 +145,7 @@ jobs:
   ci-success:
     name: CI Success
     runs-on: ubuntu-latest
-    needs: [lockfile-guard, renovate-policy, website, dotnet, build-pipeline]
+    needs: [lockfile-guard, renovate-policy, website, dotnet, build-pipeline, site]
     if: always()
     steps:
       - name: Require every job to succeed

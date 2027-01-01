@@ -114,7 +114,8 @@ public sealed class PublishModsCommand : AsyncCommand<PublishModsCommand.Setting
                 stagingDir,
                 artifacts,
                 Environment.GetEnvironmentVariable("UPDATE_SIGNING_KEY"),
-                Path.Combine(_repoRoot, "mods", "Shared", "Updates", "release-key.txt"));
+                Path.Combine(_repoRoot, "mods", "Shared", "Updates", "release-key.txt"),
+                Path.Combine(_repoRoot, "website", "mod-list"));
             ReplaceDirectory(stagingDir, targetDir);
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or JsonException or CryptographicException or ArgumentException or UnauthorizedAccessException)
@@ -160,17 +161,30 @@ public sealed class PublishModsCommand : AsyncCommand<PublishModsCommand.Setting
     internal static string SerializeManifest(List<PublishedMod> artifacts) =>
         JsonSerializer.Serialize(new DownloadManifest(ManifestSchemaVersion, artifacts), ModRegistry.JsonOptions) + Environment.NewLine;
 
+    /// <summary>
+    /// Writes the list of the mods. With the key it also signs the list and keeps both files in
+    /// <paramref name="signedDir"/>, which Git tracks. Without the key it takes the signature from there when it
+    /// belongs to the same list, so that GitHub can build the site and the key never leaves the maintainer's computer.
+    /// </summary>
     internal static void WriteManifest(
         string stagingDir,
         List<PublishedMod> artifacts,
         string? signingKeyPath,
-        string publicKeyPath)
+        string publicKeyPath,
+        string signedDir)
     {
         var manifestPath = Path.Combine(stagingDir, "manifest.json");
-        File.WriteAllText(manifestPath, SerializeManifest(artifacts));
+        var signaturePath = Path.Combine(stagingDir, "manifest.json.sig");
+        var signedManifest = Path.Combine(signedDir, "manifest.json");
+        var signedSignature = Path.Combine(signedDir, "manifest.json.sig");
+        var manifest = SerializeManifest(artifacts);
+        File.WriteAllText(manifestPath, manifest);
         if (string.IsNullOrEmpty(signingKeyPath))
         {
-            Console.WriteLine("Mod list is unsigned because UPDATE_SIGNING_KEY is not set.");
+            if (File.Exists(signedManifest) && File.ReadAllText(signedManifest) == manifest)
+                File.Copy(signedSignature, signaturePath);
+            else
+                Console.WriteLine("Mod list is unsigned, because website/mod-list holds another list. Run pnpm publish:mods in website/ with UPDATE_SIGNING_KEY and commit the folder.");
             return;
         }
 
@@ -190,7 +204,10 @@ public sealed class PublishModsCommand : AsyncCommand<PublishModsCommand.Setting
             throw new InvalidDataException($"UPDATE_SIGNING_KEY does not match the release public key at {publicKeyPath}.");
 
         var signature = key.SignData(File.ReadAllBytes(manifestPath), HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
-        File.WriteAllText(Path.Combine(stagingDir, "manifest.json.sig"), Convert.ToBase64String(signature));
+        File.WriteAllText(signaturePath, Convert.ToBase64String(signature));
+        Directory.CreateDirectory(signedDir);
+        File.Copy(manifestPath, signedManifest, overwrite: true);
+        File.Copy(signaturePath, signedSignature, overwrite: true);
     }
 
     /// <summary>

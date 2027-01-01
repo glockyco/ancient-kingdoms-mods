@@ -47,7 +47,7 @@ The exporter writes to `exported-data/`, and the pipeline writes the database an
 
 ## Development
 
-The tooling runs on macOS, with the game in a CrossOver Steam bottle. Start with [CONTRIBUTING.md](CONTRIBUTING.md) for requirements, setup, workflows, checks, and troubleshooting. A fresh clone needs the local game install and generated data before you can run the site.
+The tooling runs on macOS, with the game in a CrossOver Steam bottle. Start with [CONTRIBUTING.md](CONTRIBUTING.md) for requirements, setup, workflows, checks, and troubleshooting. A fresh clone can build the site from its published data with `pnpm -C website install:data`. Making new data needs the local game install.
 
 [ARCHITECTURE.md](ARCHITECTURE.md) explains the pipeline and code boundaries. [The Known Bugs registry](website/src/lib/data/game-bugs.ts) holds reports about the game.
 

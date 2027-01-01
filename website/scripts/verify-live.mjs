@@ -19,15 +19,13 @@ async function get(path) {
  * Checks what a visitor and a player's updater get from the live site: the version of the last
  * build, its mod list and signature, the mod downloads and one page of each kind.
  */
-async function check(root) {
+async function check(root, version) {
   // A hash of the site's code and data, so an upload that left the old site online fails here.
-  const version = "_app/version.json";
-  const built = readFileSync(join(getWorkerAssetsDir(root), version));
-  if (!(await get(`/${version}`)).equals(built))
+  if (!(await get("/_app/version.json")).equals(version))
     throw new Error("The live site is not the last build");
   const list = await get("/mods/manifest.json");
-  if (!list.equals(readFileSync(join(root, "static/mods/manifest.json"))))
-    throw new Error("The live mod list is not the one of the last build");
+  if (!list.equals(readFileSync(join(root, "mod-list/manifest.json"))))
+    throw new Error("The live mod list is not the one of this commit");
   verifyModSignature(
     list,
     await get("/mods/manifest.json.sig"),
@@ -53,10 +51,10 @@ async function check(root) {
 }
 
 /** A new version can take a minute to reach every location, so a failed check repeats. */
-export async function verifyLive(root, attempts = 12) {
+export async function verifyLive(root, version, attempts = 12) {
   for (let attempt = 1; ; attempt++) {
     try {
-      await check(root);
+      await check(root, version);
       console.log("The live site serves this build");
       return;
     } catch (error) {
@@ -71,5 +69,8 @@ export async function verifyLive(root, attempts = 12) {
   }
 }
 
-if (import.meta.filename === process.argv[1])
-  await verifyLive(resolve(import.meta.dirname, ".."), 1);
+if (import.meta.filename === process.argv[1]) {
+  const root = resolve(import.meta.dirname, "..");
+  const version = join(getWorkerAssetsDir(root), "_app/version.json");
+  await verifyLive(root, readFileSync(version), 1);
+}

@@ -15,6 +15,7 @@ namespace BuildTool.Tests;
 public sealed class ModManifestTests : IDisposable
 {
     private readonly string _root = Directory.CreateTempSubdirectory().FullName;
+    private string SignedDir => Path.Combine(_root, "mod-list");
 
     [Theory]
     [InlineData("""[{"version":"1.2","changes":["Fix."],"date":"2026-01-01"}]""")]
@@ -103,7 +104,7 @@ public sealed class ModManifestTests : IDisposable
     {
         using var key = RSA.Create(3072);
         var (privatePath, publicPath) = WriteKey(key);
-        WriteManifest(_root, new List<PublishedMod>(), privatePath, publicPath);
+        WriteManifest(_root, new List<PublishedMod>(), privatePath, publicPath, SignedDir);
 
         var bytes = File.ReadAllBytes(Path.Combine(_root, "manifest.json"));
         var signatureText = File.ReadAllText(Path.Combine(_root, "manifest.json.sig"));
@@ -119,9 +120,27 @@ public sealed class ModManifestTests : IDisposable
     [Fact]
     public void WithoutSigningVariableWritesNoSignatureAndNeedsNoPublicKey()
     {
-        WriteManifest(_root, new List<PublishedMod>(), null, Path.Combine(_root, "missing-public-key.txt"));
+        WriteManifest(_root, new List<PublishedMod>(), null, Path.Combine(_root, "missing-public-key.txt"), SignedDir);
         Assert.True(File.Exists(Path.Combine(_root, "manifest.json")));
         Assert.False(File.Exists(Path.Combine(_root, "manifest.json.sig")));
+    }
+
+    [Fact]
+    public void WithoutTheKeyASignatureIsUsedOnlyForTheListItBelongsTo()
+    {
+        using var key = RSA.Create(2048);
+        var (privatePath, publicPath) = WriteKey(key);
+        WriteManifest(_root, new List<PublishedMod>(), privatePath, publicPath, SignedDir);
+        var signature = File.ReadAllText(Path.Combine(_root, "manifest.json.sig"));
+
+        var same = Directory.CreateDirectory(Path.Combine(_root, "same")).FullName;
+        WriteManifest(same, new List<PublishedMod>(), null, publicPath, SignedDir);
+        Assert.Equal(signature, File.ReadAllText(Path.Combine(same, "manifest.json.sig")));
+
+        var other = Directory.CreateDirectory(Path.Combine(_root, "other")).FullName;
+        var mod = new PublishedMod("test-mod", "Test Mod", "1.0.0", "Test description.", "TestMod.dll", "/mods/TestMod.dll", 1, "abc123");
+        WriteManifest(other, new List<PublishedMod> { mod }, null, publicPath, SignedDir);
+        Assert.False(File.Exists(Path.Combine(other, "manifest.json.sig")));
     }
 
     [Fact]
@@ -131,7 +150,7 @@ public sealed class ModManifestTests : IDisposable
         var (privatePath, publicPath) = WriteKey(key);
         using var otherKey = RSA.Create(2048);
         File.WriteAllText(publicPath, Convert.ToBase64String(otherKey.ExportSubjectPublicKeyInfo()));
-        var error = Assert.Throws<InvalidDataException>(() => WriteManifest(_root, new List<PublishedMod>(), privatePath, publicPath));
+        var error = Assert.Throws<InvalidDataException>(() => WriteManifest(_root, new List<PublishedMod>(), privatePath, publicPath, SignedDir));
         Assert.Contains("does not match", error.Message);
         Assert.False(File.Exists(Path.Combine(_root, "manifest.json.sig")));
     }
@@ -142,7 +161,7 @@ public sealed class ModManifestTests : IDisposable
         using var key = RSA.Create(2048);
         var (privatePath, publicPath) = WriteKey(key);
         File.Delete(publicPath);
-        var error = Assert.Throws<InvalidDataException>(() => WriteManifest(_root, new List<PublishedMod>(), privatePath, publicPath));
+        var error = Assert.Throws<InvalidDataException>(() => WriteManifest(_root, new List<PublishedMod>(), privatePath, publicPath, SignedDir));
         Assert.Contains("public key is missing", error.Message);
         Assert.False(File.Exists(Path.Combine(_root, "manifest.json.sig")));
     }
@@ -153,7 +172,7 @@ public sealed class ModManifestTests : IDisposable
         using var key = RSA.Create(2048);
         var (privatePath, publicPath) = WriteKey(key);
         File.WriteAllText(privatePath, key.ExportRSAPrivateKeyPem());
-        var error = Assert.Throws<InvalidDataException>(() => WriteManifest(_root, new List<PublishedMod>(), privatePath, publicPath));
+        var error = Assert.Throws<InvalidDataException>(() => WriteManifest(_root, new List<PublishedMod>(), privatePath, publicPath, SignedDir));
         Assert.Contains("PKCS#8 PEM", error.Message);
     }
 

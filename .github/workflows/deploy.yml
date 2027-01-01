@@ -1,17 +1,11 @@
-name: Publish site
+name: Deploy
 
-# Uploads a finished site build to Cloudflare. A home line needs a quarter of an hour for
-# the 800 MB that the upload sends uncompressed. deploy.mjs builds and checks the site,
-# puts the packed build into a draft release and starts this workflow.
+# Builds main and uploads it to Cloudflare. `pnpm cf-deploy` starts this and checks the live site afterwards.
 on:
   workflow_dispatch:
     inputs:
-      release:
-        description: Draft release that holds site.tar.zst
-        type: string
-        required: true
-      sha256:
-        description: SHA-256 of site.tar.zst
+      commit:
+        description: Full hash of the newest commit on main
         type: string
         required: true
       mode:
@@ -20,50 +14,50 @@ on:
         options: [production, demo]
         default: production
 
+run-name: Deploy ${{ inputs.mode }} ${{ inputs.commit }}
+
 permissions:
   contents: read
 
 # A second upload waits instead of ending the first one halfway.
 concurrency:
-  group: publish-site
+  group: deploy
 
 jobs:
-  # GitHub shows a draft only to a job that may write, so this one never sees the
-  # Cloudflare token.
-  fetch:
-    name: Fetch the build
+  # A push between the approval and the start must not go live unseen.
+  commit:
+    name: Check the commit
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
     permissions:
-      contents: write
+      checks: read
     steps:
-      - name: Download and check
-        env:
+      - env:
+          COMMIT: ${{ inputs.commit }}
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          RELEASE: ${{ inputs.release }}
-          SHA256: ${{ inputs.sha256 }}
         run: |
-          gh release download "$RELEASE" --pattern site.tar.zst
-          echo "$SHA256  site.tar.zst" | sha256sum --check --strict
-      - uses: actions/upload-artifact@v7
-        with:
-          name: site
-          path: site.tar.zst
-          compression-level: 0
-          retention-days: 1
-          if-no-files-found: error
+          test "$COMMIT" = "$GITHUB_SHA"
+          result=$(gh api "repos/$GITHUB_REPOSITORY/commits/$COMMIT/check-runs?check_name=CI%20Success" --jq '.check_runs[0].conclusion')
+          test "$result" = success || { echo "::error::\"CI Success\" has not passed for $COMMIT"; exit 1; }
+
+  build:
+    needs: commit
+    uses: ./.github/workflows/build-site.yml
+    with:
+      mode: ${{ inputs.mode }}
+      keep: true
 
   upload:
     name: Upload to Cloudflare
-    needs: fetch
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # Holds a token that may only change this site's two Workers, and only main may use it.
     environment: cloudflare
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
@@ -95,3 +89,21 @@ jobs:
             jq -r --arg tag "$TAG" '.[] | select(.annotations["workers/tag"] == $tag) | .id')
           pnpm exec cf workers deployments create --worker "$worker" --strategy percentage \
             --versions "[{\"version_id\":\"$version\",\"percentage\":100}]"
+
+  # The next build dates its pages by what is live now.
+  keep:
+    name: Keep the sitemap
+    if: inputs.mode == 'production'
+    needs: upload
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: live
+          path: live
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release upload live-site live/* --clobber

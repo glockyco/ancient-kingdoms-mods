@@ -209,15 +209,15 @@ Not shown on a page:
 
 Put the old and the new game version above the entries. Below them, add what changed in mods and what you couldn't check, such as a way to get an item that you didn't test in the game.
 
-End with everything that gets published: the push and the merge to `main`, each mod with its version, the MelonLoader build if it changes, and the website. Name the saved data of older versions that gets deleted after that. Say that a mod's draft release is published only if it passes its test in the game.
+End with everything that gets published: the data, the push and the merge to `main`, each mod with its version, the MelonLoader build if it changes, and the website. Name the saved data of older versions that gets deleted after that. Say that a mod's draft release is published only if it passes its test in the game.
 
 ## 7. Publish and say that it is up to date
 
 Publish in this order. [CONTRIBUTING.md](../../../CONTRIBUTING.md#publish) has the commands and explains what stops a deploy.
 
-1. Push, and let GitHub merge the pull request. The merge gives the commits new ids, so update the local `main` afterwards. The deploy needs its commit on GitHub's `main` with a passed "CI Success".
+1. Run `pnpm release:data` and commit `website/published-data.json`. Anyone can download the data from then on. Then push, and let GitHub merge the pull request. The merge gives the commits new ids, so update the local `main` afterwards. The deploy needs its commit on GitHub's `main` with a passed "CI Success".
 2. If there is a new MelonLoader build, [create its release](references/loader.md#publish-a-build) before the deploy.
-3. Tag each changed mod on `main`, test its draft release in the game and publish it. The next deploy offers its newest published release.
+3. Tag each changed mod on `main`, test its draft release in the game and publish it. Then sign the list of mods, as CONTRIBUTING.md describes, and push it. The next deploy offers the newest published release.
 4. Run `pnpm cf-deploy`. It publishes the data, the pages and the new version together.
 5. Open the changed pages, the downloads and the home page on the live site. The banner on the home page has to name the new version and no newer one.
 

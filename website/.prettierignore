@@ -5,3 +5,6 @@ build/
 
 # Search-engine / site verification files must stay byte-exact
 static/google*.html
+
+# The signature fits only these exact bytes
+mod-list/

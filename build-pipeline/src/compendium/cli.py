@@ -28,8 +28,8 @@ def main(
     ),
 ):
     """Ancient Kingdoms Compendium build pipeline."""
-    # This command reads the checkout only and runs in CI without config.toml.
-    if ctx.invoked_subcommand == "docs":
+    # These commands read the checkout only and run in CI without config.toml.
+    if ctx.invoked_subcommand in {"docs", "published"}:
         return
 
     # Load configuration and store in context for commands
@@ -87,6 +87,18 @@ def tiles(
     except StaleMap as error:
         console.print(f"[red]Error:[/red] {error}")
         raise typer.Exit(1) from error
+
+
+@app.command()
+def published(
+    database: Path | None = typer.Option(
+        None, help="Also check that this database fits the pipeline of this commit."
+    ),
+):
+    """Check without the game what a deploy from GitHub relies on."""
+    from compendium.commands import published as published_cmd
+
+    raise typer.Exit(published_cmd.run(database))
 
 
 @app.command()

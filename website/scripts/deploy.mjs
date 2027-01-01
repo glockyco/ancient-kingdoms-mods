@@ -1,60 +1,43 @@
+/**
+ * Publishes the newest commit of main and checks the live site.
+ *
+ *   node scripts/deploy.mjs            GitHub builds and uploads the site, in deploy.yml
+ *   node scripts/deploy.mjs --demo     the same for the demo Worker, without the check of the live site
+ *   node scripts/deploy.mjs --direct   builds and uploads here, for a day on which GitHub doesn't work
+ */
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { copyFileSync, readFileSync } from "node:fs";
+import { execFileSync, spawn } from "node:child_process";
+import { once } from "node:events";
+import { copyFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { getWorkerAssetsDir } from "@cloudflare/build-output-utils";
-import { chromium } from "playwright";
-import { uploadFromGitHub } from "./upload-site.mjs";
+import { isPublished } from "./published-data.mjs";
 import { verifyLive } from "./verify-live.mjs";
 import { verifyBuiltMods } from "./verify-mod-signature.mjs";
 
 const root = resolve(import.meta.dirname, "..");
-const { UPDATE_SIGNING_KEY, ...env } = process.env;
-const run = (command, args, environment = env) =>
-  execFileSync(command, args, {
-    cwd: root,
-    env: environment,
-    stdio: "inherit",
-  });
+const [flag, ...others] = process.argv.slice(2);
+assert(
+  !others.length && [undefined, "--demo", "--direct"].includes(flag),
+  "Usage: deploy.mjs [--demo | --direct]",
+);
+const run = (command, args) =>
+  execFileSync(command, args, { cwd: root, stdio: "inherit" });
 const read = (command, args) =>
   execFileSync(command, args, { cwd: root, encoding: "utf8" }).trim();
 
-// Everything a deploy needs, checked before the build, which takes minutes.
-assert(UPDATE_SIGNING_KEY, "Set UPDATE_SIGNING_KEY to the signing key's file");
 assert.equal(
   read("git", ["status", "--porcelain"]),
   "",
   "Commit or set aside local changes before deploying",
 );
-const commit = read("git", ["rev-parse", "HEAD"]);
-const github = (path, query) =>
-  read("gh", ["api", `repos/{owner}/{repo}/${path}`, "--jq", query]);
-const passed = (sha) =>
-  github(
-    `commits/${sha}/check-runs?check_name=CI%20Success`,
-    ".check_runs[0].conclusion",
-  ) === "success";
-// A pull request that GitHub merges by rebase gets a new commit id. When its files are exactly those the
-// pull request's checks ran on, a second run on main can't find anything new.
-const passedAsPullRequest = () => {
-  const head = github(`commits/${commit}/pulls`, '.[0].head.sha // ""');
-  return (
-    head !== "" &&
-    github(`git/commits/${head}`, ".tree.sha") ===
-      read("git", ["rev-parse", "HEAD^{tree}"]) &&
-    passed(head)
-  );
-};
 run("git", ["fetch", "--quiet", "origin", "main"]);
-// An older commit of main may go live, so that a merged dependency update doesn't block a release.
+const commit = read("git", ["rev-parse", "HEAD"]);
 assert.equal(
-  read("git", ["rev-list", "--count", "origin/main..HEAD"]),
-  "0",
-  "Merge this commit into main on GitHub before deploying",
-);
-assert(
-  passed(commit) || passedAsPullRequest(),
-  `"CI Success" has not passed for ${commit}`,
+  commit,
+  read("git", ["rev-parse", "origin/main"]),
+  "Check out the newest commit of main on GitHub before deploying",
 );
 const loader = JSON.parse(
   readFileSync(join(root, "../loader/release.json"), "utf8"),
@@ -73,27 +56,61 @@ assert.equal(
   "sha256:" + loader.sha256,
   `The GitHub release ${tag} does not hold the zip in loader/release.json`,
 );
-await (await chromium.launch()).close();
-// The database is built separately and Git ignores it, so nothing else ties it to this commit.
-run("pnpm", ["-w", "run", "check:database"]);
-// What a patch or an edited rule removed or changed has to be explained before it goes live.
-run("pnpm", ["-w", "run", "check:changes"]);
-run("pnpm", ["-w", "run", "check:redactions"]);
-// CI has no decompiled game code, so only these tie the site's rules and races to the game.
-run("pnpm", ["-w", "run", "check:citations"]);
-run("pnpm", ["-w", "run", "check:classes"]);
+const database = join(root, "data/compendium.db");
+const hasData = isPublished();
 
-// Builds and signs the mod downloads, so only this step gets the key.
-run("pnpm", ["run", "prebuild"], process.env);
-run("pnpm", ["test"]);
-// The build entry itself, because pnpm would run prebuild again without the key.
-run(process.execPath, ["scripts/build.mjs"]);
-run("pnpm", ["-w", "run", "verify:redactions"]);
-verifyBuiltMods(root, getWorkerAssetsDir(root));
-run(process.execPath, ["scripts/smoke-test.mjs"]);
-// The direct upload is for a day on which GitHub's runners don't work.
-if (process.argv.includes("--direct")) run("cf", ["deploy", "--prebuilt"]);
-else uploadFromGitHub(root);
-await verifyLive(root);
-// `compendium changes` compares the next build with what is live now.
-copyFileSync(join(root, "data/compendium.db"), join(root, "data/published.db"));
+const version = await (flag === "--direct"
+  ? deployFromHere()
+  : deployOnGitHub());
+if (flag !== "--demo") {
+  await verifyLive(root, version);
+  // `compendium changes` compares the next build with what is live now.
+  if (hasData) copyFileSync(database, join(root, "data/published.db"));
+}
+
+/** Returns the version file of the build that GitHub uploaded. */
+async function deployOnGitHub() {
+  const started = read("gh", [
+    ...["workflow", "run", "deploy.yml", "--ref", "main"],
+    ...["-f", `commit=${commit}`],
+    ...["-f", `mode=${flag === "--demo" ? "demo" : "production"}`],
+  ]);
+  const [address, id] = /https:\S+\/actions\/runs\/(\d+)/.exec(started) ?? [];
+  assert(id, `GitHub did not start the deployment: ${started}`);
+  console.log(`GitHub builds and uploads the site: ${address}`);
+  // Waiting must not block this process, or it keeps connections that the other side has closed meanwhile.
+  const waiting = spawn(
+    "gh",
+    ["run", "watch", id, "--exit-status", "--compact", "--interval", "20"],
+    { cwd: root, stdio: "inherit" },
+  );
+  const [code] = await once(waiting, "exit");
+  assert.equal(code, 0, `The deployment failed: ${address}`);
+  const folder = mkdtempSync(join(tmpdir(), "site-"));
+  try {
+    run("gh", ["run", "download", id, "--name", "version", "--dir", folder]);
+    return readFileSync(join(folder, "version.json"));
+  } finally {
+    rmSync(folder, { recursive: true });
+  }
+}
+
+/** Returns the version file of the build that this computer uploaded. */
+function deployFromHere() {
+  assert(
+    hasData,
+    "The data here is not the data that published-data.json names",
+  );
+  run("pnpm", ["run", "prebuild"]);
+  run("pnpm", ["test"]);
+  run(process.execPath, ["scripts/build.mjs"]);
+  verifyBuiltMods(root, getWorkerAssetsDir(root));
+  run(process.execPath, ["scripts/smoke-test.mjs"]);
+  run("cf", ["deploy", "--prebuilt"]);
+  for (const name of ["sitemap.xml", "sitemap-manifest.json"])
+    run("gh", [
+      ...["release", "upload", "live-site", "--clobber"],
+      join(getWorkerAssetsDir(root), name),
+    ]);
+  return readFileSync(join(getWorkerAssetsDir(root), "_app/version.json"));
+}
