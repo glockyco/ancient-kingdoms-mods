@@ -30,7 +30,7 @@ const archives = {
   "site-data.tar.gz": ["data/compendium.db", "static/images"],
 };
 
-export async function download(release, name) {
+async function download(release, name) {
   const response = await fetch(`${releases}/${release}/${name}`);
   assert(response.ok, `${release}/${name} answers ${response.status}`);
   return Buffer.from(await response.arrayBuffer());

@@ -66,7 +66,7 @@ A checkout without the game gets the data of its commit with `pnpm -C website in
 
 The workflow reads the secret `CLOUDFLARE_API_TOKEN` and the variable `CLOUDFLARE_ACCOUNT_ID` from the GitHub environment `cloudflare`, which only `main` may use. The token has the role Editor for the Workers `ancient-kingdoms-compendium-site` and `ancient-kingdoms-compendium-demo` and nothing else. A change to the site's domain therefore needs `--direct`.
 
-The release [`live-site`](https://github.com/glockyco/ancient-kingdoms-mods/releases/tag/live-site) keeps the sitemap of the live site. The next build takes the date of each unchanged page from there.
+The branch [`live-site`](https://github.com/glockyco/ancient-kingdoms-mods/tree/live-site) keeps the sitemap of the live site. The next build takes the date of each unchanged page from there.
 
 Deploy several changes together. A change to the website's code renames a script that every page loads, so all pages upload again.
 

@@ -107,10 +107,9 @@ function deployFromHere() {
   verifyBuiltMods(root, getWorkerAssetsDir(root));
   run(process.execPath, ["scripts/smoke-test.mjs"]);
   run("cf", ["deploy", "--prebuilt"]);
-  for (const name of ["sitemap.xml", "sitemap-manifest.json"])
-    run("gh", [
-      ...["release", "upload", "live-site", "--clobber"],
-      join(getWorkerAssetsDir(root), name),
-    ]);
+  run("scripts/keep-sitemap.sh", [
+    getWorkerAssetsDir(root),
+    read("git", ["remote", "get-url", "origin"]),
+  ]);
   return readFileSync(join(getWorkerAssetsDir(root), "_app/version.json"));
 }
