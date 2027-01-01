@@ -306,7 +306,7 @@
     <p>
       {@render skillList(resistDebuffs.filter((s) => !s.weapon_effect))} are harder
       to resist. When you use one of these skills, 30% is subtracted from the target's
-      chance to resist that skill, to at least 0%. The weapon effects {@render skillList(
+      chance to resist that skill. The weapon effects {@render skillList(
         resistDebuffs.filter((s) => s.weapon_effect),
       )} get the same bonus. It does not apply to any other debuffs you use on the
       target.
