@@ -51,7 +51,7 @@ Run `diffodil check` before the export. It compares the server code of the insta
 - `diffodil show <member>` prints one diff, `diffodil show --linked` all changes with a link and `diffodil show --not-linked` the others. `diffodil guide` explains the rest.
 - Without an older build on this computer, name a kept copy of the game, such as `--from 27780548=.local/game/client-0.10.9.6`.
 - It doesn't search `build-pipeline/curated/` or the skills, so search those for old names and numbers yourself.
-- It can't compare the exported data, because `diffodil.toml` names no export. `compendium changes` does that in step 4.
+- It lists the exported data as not checked until the new export is saved in step 3.
 - Its `.diffodil/` folder holds game code and ignores itself in Git.
 
 Read the diff for every game field that DataExporter uses and for every mechanic that the changelog names. Plan the next steps from the list, and mark what you have handled with `diffodil done <member>... --note "<what you did>"`.
@@ -103,7 +103,7 @@ Check the result:
 - The manifest of the new session has to name the target version and build, the intended language and a complete export.
 - Compare the digests of both exports. Then read the changed getters, also when the values are the same. `ScriptableSkill.GetEnergyCost`, for example, can change what a cast costs while the exported cost fields stay the same.
 
-Run `diffodil check` again after the export. It then also checks the mods that you built under `mods/` against the assemblies that MelonLoader generated in the installed game.
+Run `diffodil check` again after the new export is saved. It then also compares the exported data of both builds and names the files that mention a changed entry, which `compendium changes` in step 4 doesn't do. It also checks the mods that you built under `mods/` against the assemblies that MelonLoader generated in the installed game.
 
 ## 4. Fix what is affected and look for new things
 
