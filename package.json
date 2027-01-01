@@ -2,6 +2,7 @@
   "name": "ancient-kingdoms-mods",
   "private": true,
   "scripts": {
+    "pnpm:devPreinstall": "node scripts/check-node-modules.mjs",
     "prepare": "lefthook install",
     "dev": "pnpm --filter website dev",
     "build": "pnpm --filter website build",

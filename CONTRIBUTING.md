@@ -24,7 +24,7 @@ dotnet run --project build-tool deploy        # copies the built mods into the g
 
 Close the game before `deploy-host` and `deploy`.
 
-Git ignores the local state: `Local.props` and `config.toml`, the exports in `exported-data/` (all but `README.md`), `.decompiled/` with its `server-scripts` symlink, `website/data/`, and the generated `images/`, `tiles/`, and `mods/` in `website/static/`. It exists only in the primary checkout, so work there rather than in a worktree.
+Git ignores the local state: `Local.props` and `config.toml`, the exports in `exported-data/` (all but `README.md`), `.decompiled/` with its `server-scripts` symlink, `website/data/`, and the generated `images/`, `tiles/`, and `mods/` in `website/static/`. It exists only in the primary checkout, so work there rather than in a worktree. A worktree that you do need installs its own packages with `pnpm install` in a few seconds. Never link its `node_modules` to another checkout.
 
 ## Workflows
 
