@@ -106,7 +106,7 @@ Test updater changes on Windows as well as CrossOver. On Windows, launch through
 
 ### Update to a new game version
 
-The [update-game-version skill](.agents/skills/update-game-version/SKILL.md) gives the order and the gates.
+The [game-update skill](.agents/skills/game-update/SKILL.md) gives the order and the checks, from saving the old version to the live site.
 
 ## Making changes
 
