@@ -300,7 +300,7 @@ importers:
         version: 17.15.1
       node-html-parser:
         specifier: ^9.0.1
-        version: 9.0.25
+        version: 9.1.0
       playwright:
         specifier: 1.66.1
         version: 1.66.1
@@ -2982,8 +2982,8 @@ packages:
     resolution: {integrity: sha512-VijLXbi3UACN69I0JVXJsX4tjACjNoQDgv2gTF6sx2wWEi8tkSg2eX8p5gSIFi8z2+DL3oHmY6OyKce38SDolg==}
     engines: {node: ^18 || ^20 || >= 21}
 
-  node-html-parser@9.0.25:
-    resolution: {integrity: sha512-jxlCO/70op55wFtbk3oy8DbYlBzYAlavlLVeYEVBLnAS3NHz+lwbYI7QlxmnKACvCZiUCax+1gk+Sz5ZkBRPlw==}
+  node-html-parser@9.1.0:
+    resolution: {integrity: sha512-oybjH2MAWzokFlZHP0KcokwUZH/049vInurrI3dHvdOKPaHD5KPFGu2Z9JxRIArK2dK58zM9u93IdLlrmYRQ/Q==}
 
   nth-check@3.0.1:
     resolution: {integrity: sha512-GX0gsdbGVCgnRgbeGaubfjpBXyYRWOOCVeYh08bSQvDZqxz5ndXs1OTfAt/h36G1xvI94YIspsI0sVFqAV9+RQ==}
@@ -6030,7 +6030,7 @@ snapshots:
 
   node-addon-api@8.9.2: {}
 
-  node-html-parser@9.0.25:
+  node-html-parser@9.1.0:
     dependencies:
       css-select: 7.0.0
       entities: 8.1.0
