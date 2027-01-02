@@ -1,35 +1,35 @@
 # Ancient Kingdoms Compendium & Mods
 
-An interactive world map, searchable compendium, and MelonLoader mods for players of [Ancient Kingdoms](https://store.steampowered.com/app/2241380/Ancient_Kingdoms/). This unofficial fan project reads data from the game to build its reference pages and map.
+A fan-made wiki, a world map and mods for [Ancient Kingdoms](https://store.steampowered.com/app/2241380/Ancient_Kingdoms/). You can look up what a monster drops, find it on the map, and see boss timers while you play.
 
 [Open the compendium](https://ancient-kingdoms.compendiums.org) · [Steam Guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3616580411) · [Project page](https://glockyco.com/projects/ancient-kingdoms/) · [Support on Ko-fi](https://ko-fi.com/wowmuch)
 
 [![The compendium's home page, with its search and links to the map and the items](assets/compendium-home.webp)](https://ancient-kingdoms.compendiums.org)
 
-The compendium's home page links to search, the map, and reference pages.
+## On the website
 
-## What's inside
-
-- Use the map to find monsters, NPCs, gathering spots, and other locations, with filters and search.
-- Search the reference pages to look up game entities and follow their locations, drops, requirements, and uses.
-- Read the mechanics pages to understand the game's systems and the calculations behind them.
+The [map](https://ancient-kingdoms.compendiums.org/map) shows monsters, NPCs, gathering spots, chests and more. Click a marker to see where a monster walks, when it respawns and what it drops.
 
 ![The world map with elites, fabled monsters, bosses, altars, and traps shown, and Urzak the Untamed selected with his patrol route, stats, and drops](assets/compendium-map.webp)
 
-The map shows monster locations, patrol routes, stats, and drops.
+Every [item](https://ancient-kingdoms.compendiums.org/items), [monster](https://ancient-kingdoms.compendiums.org/monsters), [quest](https://ancient-kingdoms.compendiums.org/quests) and [class](https://ancient-kingdoms.compendiums.org/classes) has its own page. The [mechanics pages](https://ancient-kingdoms.compendiums.org/mechanics) explain the rules behind combat, spawns, mercenaries and more. If you don't know what to do next, try [Where to Go Next](https://ancient-kingdoms.compendiums.org/guides/where-to-go-next).
 
-The compendium withholds some game content. [redactions.toml](redactions.toml) defines the exclusions.
+Some things are left out because the developers asked for it, and a few because players never see them in the game. [redactions.toml](redactions.toml) has the rules.
+
+If you find a mistake, please [report it](https://ancient-kingdoms.compendiums.org/about#report).
 
 ## Mods for players
 
-You need Ancient Kingdoms and MelonLoader. The latest official MelonLoader (0.7.5) does not work with the current version of the game, so the mods need an unofficial fixed version. The compendium's [install guide](https://ancient-kingdoms.compendiums.org/mods/install) links it and covers Windows, Mac with CrossOver, and Steam Deck or Linux.
+![The boss list in Twilight Forest, a respawn timer on Gukavep's spawn point, and arrows to four monsters off screen](assets/pocket-compendium-world.webp)
+
+The [install guide](https://ancient-kingdoms.compendiums.org/mods/install) has the steps for Windows, for a Mac with CrossOver, and for Steam Deck or Linux. The mods need MelonLoader. The official version 0.7.5 doesn't work with the current game, so the guide links a fixed one.
 
 | Mod | What it does | Download |
 | --- | --- | --- |
-| [FieldDefaultValueHookFix](mods/FieldDefaultValueHookFix/README.md) | Prevents a crash on world entry under MelonLoader. The fixed MelonLoader already includes it. | [DLL](https://ancient-kingdoms.compendiums.org/mods/FieldDefaultValueHookFix.dll) |
-| [PocketCompendium](mods/PocketCompendium/README.md) | Quality-of-life features for Ancient Kingdoms: boss timers, buff reminders, monster info, gathering helpers and more. It includes everything BossTracker, BossSkillTracker, and BetterBestiary did, so delete those DLLs from `Mods` first. | [DLL](https://ancient-kingdoms.compendiums.org/mods/PocketCompendium.dll) |
+| [FieldDefaultValueHookFix](mods/FieldDefaultValueHookFix/README.md) | Stops a crash when you enter the world. The fixed MelonLoader already includes it. | [DLL](https://ancient-kingdoms.compendiums.org/mods/FieldDefaultValueHookFix.dll) |
+| [PocketCompendium](mods/PocketCompendium/README.md) | Shows boss timers, buff reminders, details about monsters, gathering spots and more. It replaces BossTracker, BossSkillTracker and BetterBestiary, so delete their DLLs from `Mods` first. | [DLL](https://ancient-kingdoms.compendiums.org/mods/PocketCompendium.dll) |
 
-Click a mod for its controls and settings. The [mod catalogue](mods/README.md) also lists the mods behind the tooling.
+Click a mod for its controls and settings. The [mod catalogue](mods/README.md) also lists the mods that export the game's data and a few that have no download.
 
 ## How it works
 
@@ -43,16 +43,14 @@ flowchart LR
   site -->|pnpm cf-deploy| host["Cloudflare<br/>Worker and static assets"]
 ```
 
-The exporter writes to `exported-data/`, and the pipeline writes the database and assets used by the website. `pnpm cf-deploy` builds and publishes the site and the player-mod downloads to Cloudflare.
+A mod exports the data from the running game. The pipeline makes the database and the map from it, and the website is built from those. `pnpm cf-deploy` lets GitHub build and publish the website with the mods.
 
 ## Development
 
-The tooling runs on macOS, with the game in a CrossOver Steam bottle. Start with [CONTRIBUTING.md](CONTRIBUTING.md) for requirements, setup, workflows, checks, and troubleshooting. A fresh clone can build the site from its published data with `pnpm -C website install:data`. Making new data needs the local game install.
-
-[ARCHITECTURE.md](ARCHITECTURE.md) explains the pipeline and code boundaries. [The Known Bugs registry](website/src/lib/data/game-bugs.ts) holds reports about the game.
+Start with [CONTRIBUTING.md](CONTRIBUTING.md). You can build the website without the game, because its data is a separate download. To export new data, you need a Mac with the game in CrossOver. [ARCHITECTURE.md](ARCHITECTURE.md) explains how the parts fit together.
 
 ## License
 
 MIT. See [LICENSE](LICENSE).
 
-Ancient Kingdoms and its names, artwork, and assets belong to their respective owners.
+This is a fan project and isn't affiliated with Ancient Pixels. The names, artwork and other assets of Ancient Kingdoms belong to their owners.
